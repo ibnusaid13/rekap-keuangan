@@ -1,0 +1,51 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rekap_keuangan_app
+    ports:
+      - "8080:80"
+    environment:
+      APP_NAME: "Rekap Keuangan"
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: "http://localhost:8080"
+      APP_TIMEZONE: "Asia/Jakarta"
+      APP_LOCALE: "id"
+      APP_FALLBACK_LOCALE: "id"
+      APP_KEY: "base64:GmVVcJouJGIbwz5qQoxFOKJEI+kMeIvzzHxSonHe4+k="
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: "3306"
+      DB_DATABASE: rekap_keuangan
+      DB_USERNAME: rekap
+      DB_PASSWORD: rekap_secret
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      AUTO_SEED: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+
+  db:
+    image: mysql:8.0
+    container_name: rekap_keuangan_db
+    environment:
+      MYSQL_DATABASE: rekap_keuangan
+      MYSQL_USER: rekap
+      MYSQL_PASSWORD: rekap_secret
+      MYSQL_ROOT_PASSWORD: root_secret
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot_secret"]
+      interval: 5s
+      timeout: 5s
+      retries: 15
+    restart: unless-stopped
+
+volumes:
+  mysql_data:

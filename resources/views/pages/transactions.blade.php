@@ -1,0 +1,309 @@
+@extends('layouts.app')
+
+@section('title', 'Transaksi')
+
+@section('content')
+<div
+    x-data="{
+        showCreate: false,
+        showEdit: false,
+        editForm: {
+            id: null,
+            date: '',
+            type: 'expense',
+            category_id: '',
+            payment_method_id: '',
+            description: '',
+            amount: '',
+        },
+        openEdit(trx) {
+            this.editForm = { ...trx };
+            this.showEdit = true;
+        }
+    }"
+    class="space-y-6"
+>
+    {{-- Header --}}
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Data Transaksi</h1>
+            <p class="mt-1 text-sm text-slate-500">Kelola seluruh catatan pemasukan dan pengeluaran bulanan.</p>
+        </div>
+        <button type="button" @click="showCreate = true" class="btn-primary">
+            + Tambah Transaksi
+        </button>
+    </div>
+
+    {{-- Validasi Error --}}
+    @if ($errors->any())
+        <div class="rounded-2xl border border-rose-200 bg-rose-50/90 p-4 text-sm text-rose-800">
+            <p class="font-semibold mb-1">Periksa kembali input Anda:</p>
+            <ul class="list-disc list-inside space-y-0.5">
+                @foreach ($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    @endif
+
+    {{-- Pencarian & Filter --}}
+    <form method="GET" action="{{ route('transactions.index') }}" class="glass-card p-5">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <input
+                type="text"
+                name="search"
+                value="{{ $search }}"
+                placeholder="Cari keterangan, kategori..."
+                class="input-field lg:col-span-2"
+            >
+
+            <select name="month" class="input-field">
+                <option value="">Semua Bulan</option>
+                @foreach ($months as $m)
+                    <option value="{{ $m['value'] }}" @selected($month === $m['value'])>{{ $m['label'] }}</option>
+                @endforeach
+            </select>
+
+            <select name="category_id" class="input-field">
+                <option value="">Semua Kategori</option>
+                @foreach ($categories as $cat)
+                    <option value="{{ $cat->id }}" @selected((string) $categoryId === (string) $cat->id)>{{ $cat->name }}</option>
+                @endforeach
+            </select>
+
+            <select name="type" class="input-field">
+                <option value="">Semua Tipe</option>
+                <option value="income" @selected($type === 'income')>Pemasukan</option>
+                <option value="expense" @selected($type === 'expense')>Pengeluaran</option>
+            </select>
+        </div>
+
+        <div class="mt-3 flex flex-wrap items-center justify-end gap-2">
+            <a href="{{ route('transactions.index') }}" class="btn-secondary">Reset</a>
+            <button type="submit" class="btn-primary">Terapkan Filter</button>
+        </div>
+    </form>
+
+    {{-- Tabel Transaksi --}}
+    <div class="glass-card overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-blue-50/70 border-b border-blue-100 text-xs uppercase tracking-wider text-slate-600">
+                    <tr>
+                        <th class="px-5 py-3.5 font-semibold">Tanggal</th>
+                        <th class="px-5 py-3.5 font-semibold">Tipe</th>
+                        <th class="px-5 py-3.5 font-semibold">Kategori</th>
+                        <th class="px-5 py-3.5 font-semibold">Metode</th>
+                        <th class="px-5 py-3.5 font-semibold">Keterangan</th>
+                        <th class="px-5 py-3.5 font-semibold text-right">Nominal</th>
+                        <th class="px-5 py-3.5 font-semibold text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @forelse ($transactions as $trx)
+                        @php
+                            $trxPayload = [
+                                'id' => $trx->id,
+                                'date' => $trx->date->format('Y-m-d'),
+                                'type' => $trx->type,
+                                'category_id' => $trx->category_id,
+                                'payment_method_id' => $trx->payment_method_id,
+                                'description' => $trx->description ?? '',
+                                'amount' => $trx->amount,
+                            ];
+                        @endphp
+                        <tr class="hover:bg-blue-50/40 transition-colors">
+                            <td class="px-5 py-3.5 whitespace-nowrap text-slate-600">
+                                {{ $trx->date->translatedFormat('d M Y') }}
+                            </td>
+                            <td class="px-5 py-3.5 whitespace-nowrap">
+                                @if ($trx->type === 'income')
+                                    <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200/70">
+                                        Pemasukan
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 border border-rose-200/70">
+                                        Pengeluaran
+                                    </span>
+                                @endif
+                            </td>
+                            <td class="px-5 py-3.5 whitespace-nowrap font-medium text-slate-800">
+                                {{ $trx->category->name }}
+                            </td>
+                            <td class="px-5 py-3.5 whitespace-nowrap text-slate-600">
+                                {{ $trx->paymentMethod->name }}
+                            </td>
+                            <td class="px-5 py-3.5 text-slate-600 max-w-xs truncate">
+                                {{ $trx->description ?: '-' }}
+                            </td>
+                            <td class="px-5 py-3.5 whitespace-nowrap text-right font-semibold {{ $trx->type === 'income' ? 'text-emerald-600' : 'text-rose-600' }}">
+                                {{ \App\Support\Format::rupiah($trx->amount) }}
+                            </td>
+                            <td class="px-5 py-3.5 whitespace-nowrap text-right">
+                                <div class="inline-flex items-center gap-2">
+                                    <button
+                                        type="button"
+                                        @click='openEdit(@json($trxPayload))'
+                                        class="rounded-lg px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer"
+                                    >
+                                        Ubah
+                                    </button>
+                                    <form
+                                        method="POST"
+                                        action="{{ route('transactions.destroy', $trx) }}"
+                                        onsubmit="return confirm('Yakin ingin menghapus transaksi ini?')"
+                                    >
+                                        @csrf
+                                        @method('DELETE')
+                                        <button
+                                            type="submit"
+                                            class="rounded-lg px-2.5 py-1 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 transition-colors cursor-pointer"
+                                        >
+                                            Hapus
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="7" class="px-5 py-10 text-center text-slate-400">
+                                Tidak ada data transaksi yang sesuai dengan filter.
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+
+        @if ($transactions->hasPages())
+            <div class="border-t border-blue-100/70 px-5 py-4 bg-white/60">
+                {{ $transactions->links() }}
+            </div>
+        @endif
+    </div>
+
+    {{-- Modal Tambah Transaksi --}}
+    <div x-cloak x-show="showCreate" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div @click.outside="showCreate = false" class="glass-card bg-white w-full max-w-lg p-6 shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-slate-900">Tambah Transaksi</h2>
+                <button type="button" @click="showCreate = false" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">&times;</button>
+            </div>
+
+            <form method="POST" action="{{ route('transactions.store') }}" class="space-y-4">
+                @csrf
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+                        <input type="date" name="date" value="{{ old('date', now()->format('Y-m-d')) }}" required class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tipe Transaksi</label>
+                        <select name="type" required class="input-field">
+                            <option value="expense" @selected(old('type') === 'expense')>Pengeluaran</option>
+                            <option value="income" @selected(old('type') === 'income')>Pemasukan</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
+                        <select name="category_id" required class="input-field">
+                            @foreach ($categories as $cat)
+                                <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Metode Pembayaran</label>
+                        <select name="payment_method_id" required class="input-field">
+                            @foreach ($paymentMethods as $pm)
+                                <option value="{{ $pm->id }}">{{ $pm->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal (Rp)</label>
+                    <input type="number" name="amount" min="1" step="1" placeholder="Contoh: 25000" required class="input-field">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan</label>
+                    <input type="text" name="description" maxlength="500" placeholder="Contoh: Makan siang" class="input-field">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" @click="showCreate = false" class="btn-secondary">Batal</button>
+                    <button type="submit" class="btn-primary">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    {{-- Modal Ubah Transaksi --}}
+    <div x-cloak x-show="showEdit" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div @click.outside="showEdit = false" class="glass-card bg-white w-full max-w-lg p-6 shadow-xl">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="text-lg font-bold text-slate-900">Ubah Transaksi</h2>
+                <button type="button" @click="showEdit = false" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">&times;</button>
+            </div>
+
+            <form method="POST" :action="`{{ url('/transaksi') }}/${editForm.id}`" class="space-y-4">
+                @csrf
+                @method('PUT')
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+                        <input type="date" name="date" x-model="editForm.date" required class="input-field">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tipe Transaksi</label>
+                        <select name="type" x-model="editForm.type" required class="input-field">
+                            <option value="expense">Pengeluaran</option>
+                            <option value="income">Pemasukan</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
+                        <select name="category_id" x-model="editForm.category_id" required class="input-field">
+                            @foreach ($categories as $cat)
+                                <option value="{{ $cat->id }}">{{ $cat->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Metode Pembayaran</label>
+                        <select name="payment_method_id" x-model="editForm.payment_method_id" required class="input-field">
+                            @foreach ($paymentMethods as $pm)
+                                <option value="{{ $pm->id }}">{{ $pm->name }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal (Rp)</label>
+                    <input type="number" name="amount" min="1" step="1" x-model="editForm.amount" required class="input-field">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan</label>
+                    <input type="text" name="description" maxlength="500" x-model="editForm.description" class="input-field">
+                </div>
+
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" @click="showEdit = false" class="btn-secondary">Batal</button>
+                    <button type="submit" class="btn-primary">Simpan Perubahan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+@endsection
