@@ -47,8 +47,8 @@ COPY --from=assets /app/public/build ./public/build
 # Install dependensi PHP produksi
 RUN composer install --no-dev --optimize-autoloader --no-interaction --no-progress
 
-# Siapkan folder writable (mendukung container root maupun non-root UID 1000 di Hugging Face Spaces)
-RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache \
+# Siapkan folder writable (mendukung container root maupun non-root, serta Kaniko/Back4app)
+RUN mkdir -p storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache /var/log/apache2 /var/run/apache2 /var/lock/apache2 \
     && chmod -R a+rwX storage bootstrap/cache /var/log/apache2 /var/run/apache2 /var/lock/apache2 \
     && chmod 666 /etc/apache2/ports.conf /etc/apache2/sites-available/000-default.conf
 

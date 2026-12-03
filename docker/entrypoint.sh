@@ -41,4 +41,6 @@ if [ -n "${DB_HOST:-}" ]; then
     fi
 fi
 
+mkdir -p /var/log/apache2 /var/run/apache2 /var/lock/apache2
+
 exec "$@"
