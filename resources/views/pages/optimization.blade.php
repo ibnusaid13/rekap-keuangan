@@ -159,5 +159,130 @@
             </div>
         </div>
     @endif
+
+    {{-- Rekap Target Tabungan per Bulan --}}
+    <div
+        x-data="{
+            editMonth: null,
+            editAmount: 0,
+            editNotes: '',
+            startEdit(month, amount, notes) {
+                this.editMonth = month;
+                this.editAmount = amount;
+                this.editNotes = notes || '';
+            }
+        }"
+        class="glass-card overflow-hidden"
+    >
+        <div class="px-6 py-4 border-b border-blue-100/70 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+                <h2 class="text-base font-semibold text-slate-900">Target Tabungan per Bulan (Juli – Desember 2026)</h2>
+                <p class="text-xs text-slate-500">
+                    Perbandingan target tabungan tiap bulan terhadap realisasi tabungan (Pemasukan &minus; Pengeluaran).
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+                <span class="rounded-full bg-blue-50 px-3 py-1 font-semibold text-blue-700 border border-blue-200/70">
+                    Tercapai: {{ $monthlySavingsReport['summary']['achieved_count'] }} / {{ $monthlySavingsReport['summary']['total_months'] }} Bulan
+                </span>
+                <span class="rounded-full bg-slate-100 px-3 py-1 font-semibold text-slate-700">
+                    Total Realisasi: {{ \App\Support\Format::rupiah($monthlySavingsReport['summary']['total_actual']) }}
+                </span>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-sm">
+                <thead class="bg-blue-50/70 border-b border-blue-100 text-xs uppercase tracking-wider text-slate-600">
+                    <tr>
+                        <th class="px-5 py-3.5 font-semibold">Bulan</th>
+                        <th class="px-5 py-3.5 font-semibold text-right">Pemasukan</th>
+                        <th class="px-5 py-3.5 font-semibold text-right">Pengeluaran</th>
+                        <th class="px-5 py-3.5 font-semibold text-right">Realisasi Tabungan</th>
+                        <th class="px-5 py-3.5 font-semibold text-right">Target Tabungan</th>
+                        <th class="px-5 py-3.5 font-semibold text-right">Selisih</th>
+                        <th class="px-5 py-3.5 font-semibold text-center">Status</th>
+                        <th class="px-5 py-3.5 font-semibold text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    @foreach ($monthlySavingsReport['items'] as $item)
+                        <tr class="hover:bg-blue-50/40 transition-colors">
+                            <td class="px-5 py-3.5 whitespace-nowrap">
+                                <span class="font-semibold text-slate-800">{{ $item['label'] }}</span>
+                                @if (! $item['is_complete'])
+                                    <span class="ml-1 rounded-full bg-amber-100 px-2 py-0.5 text-[10px] font-semibold text-amber-800">Berjalan</span>
+                                @endif
+                            </td>
+                            <td class="px-5 py-3.5 text-right text-slate-600 whitespace-nowrap">{{ \App\Support\Format::rupiah($item['income']) }}</td>
+                            <td class="px-5 py-3.5 text-right text-slate-600 whitespace-nowrap">{{ \App\Support\Format::rupiah($item['expense']) }}</td>
+                            <td class="px-5 py-3.5 text-right font-semibold whitespace-nowrap {{ $item['actual_savings'] >= 0 ? 'text-slate-900' : 'text-rose-600' }}">
+                                {{ \App\Support\Format::rupiah($item['actual_savings']) }}
+                            </td>
+                            <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                                <template x-if="editMonth !== '{{ $item['month'] }}'">
+                                    <div>
+                                        <span class="font-bold text-blue-700">{{ \App\Support\Format::rupiah($item['target_amount']) }}</span>
+                                        @if ($item['notes'])
+                                            <span class="block text-[11px] text-slate-400">{{ $item['notes'] }}</span>
+                                        @endif
+                                    </div>
+                                </template>
+                                <template x-if="editMonth === '{{ $item['month'] }}'">
+                                    <form method="POST" action="{{ route('analytics.optimization.monthly-target') }}" class="flex flex-col sm:flex-row items-end justify-end gap-2">
+                                        @csrf
+                                        <input type="hidden" name="month" value="{{ $item['month'] }}">
+                                        <input type="number" name="target_amount" min="0" step="50000" x-model="editAmount" required class="input-field py-1.5 w-32 text-right">
+                                        <input type="text" name="notes" x-model="editNotes" placeholder="Catatan" class="input-field py-1.5 w-36">
+                                        <button type="submit" class="btn-primary py-1.5 px-3 text-xs">Simpan</button>
+                                        <button type="button" @click="editMonth = null" class="btn-secondary py-1.5 px-3 text-xs">Batal</button>
+                                    </form>
+                                </template>
+                            </td>
+                            <td class="px-5 py-3.5 text-right font-semibold whitespace-nowrap {{ $item['difference'] >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">
+                                {{ \App\Support\Format::rupiah($item['difference'], true) }}
+                            </td>
+                            <td class="px-5 py-3.5 text-center whitespace-nowrap">
+                                @if ($item['achieved'])
+                                    <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                                        Tercapai ({{ number_format($item['percent'], 0) }}%)
+                                    </span>
+                                @elseif (! $item['is_complete'])
+                                    <span class="inline-flex items-center rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-800 border border-amber-200">
+                                        Berjalan
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 border border-rose-200">
+                                        Belum ({!! number_format($item['percent'], 0) !!}%)
+                                    </span>
+                                @endif
+                            </td>
+                            <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                                <button
+                                    type="button"
+                                    x-show="editMonth !== '{{ $item['month'] }}'"
+                                    @click='startEdit(@json($item['month']), {{ $item['target_amount'] }}, @json($item['notes']))'
+                                    class="rounded-lg px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer"
+                                >
+                                    Ubah Target
+                                </button>
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+                <tfoot class="bg-blue-50/50 border-t border-blue-100 font-bold text-slate-900">
+                    <tr>
+                        <td class="px-5 py-3.5" colspan="3">Total 6 Bulan</td>
+                        <td class="px-5 py-3.5 text-right">{{ \App\Support\Format::rupiah($monthlySavingsReport['summary']['total_actual']) }}</td>
+                        <td class="px-5 py-3.5 text-right text-blue-700">{{ \App\Support\Format::rupiah($monthlySavingsReport['summary']['total_target']) }}</td>
+                        <td class="px-5 py-3.5 text-right {{ ($monthlySavingsReport['summary']['total_actual'] - $monthlySavingsReport['summary']['total_target']) >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">
+                            {{ \App\Support\Format::rupiah($monthlySavingsReport['summary']['total_actual'] - $monthlySavingsReport['summary']['total_target'], true) }}
+                        </td>
+                        <td colspan="2"></td>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
 </div>
 @endsection

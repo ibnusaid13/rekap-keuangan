@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\PaymentMethod;
+use App\Models\SavingsTarget;
 use App\Models\Transaction;
 use App\Support\Format;
 use Illuminate\Http\JsonResponse;
@@ -151,6 +152,14 @@ class DashboardController extends Controller
             ->values()
             ->all();
 
+        $targetAmount = $selectedMonth === 'all'
+            ? (int) SavingsTarget::sum('target_amount')
+            : (int) (SavingsTarget::where('month', $selectedMonth)->value('target_amount') ?? 0);
+
+        $savingsGap = $balance - $targetAmount;
+        $savingsPercent = $targetAmount > 0 ? round(max(0, ($balance / $targetAmount) * 100), 1) : 0.0;
+        $savingsAchieved = $targetAmount > 0 && $balance >= $targetAmount;
+
         return [
             'selectedMonth' => $selectedMonth,
             'selectedMonthLabel' => $selectedMonth === 'all' ? 'Semua Bulan (Jul – Des 2026)' : Format::monthLabel($selectedMonth),
@@ -162,6 +171,17 @@ class DashboardController extends Controller
                 'income_formatted' => Format::rupiah($totalIncome),
                 'expense_formatted' => Format::rupiah($totalExpense),
                 'balance_formatted' => Format::rupiah($balance),
+            ],
+            'savingsProgress' => [
+                'target' => $targetAmount,
+                'actual' => $balance,
+                'gap' => $savingsGap,
+                'percent' => $savingsPercent,
+                'achieved' => $savingsAchieved,
+                'has_target' => $targetAmount > 0,
+                'target_formatted' => Format::rupiah($targetAmount),
+                'actual_formatted' => Format::rupiah($balance),
+                'gap_formatted' => Format::rupiah($savingsGap, true),
             ],
             'monthlySeries' => $monthlySeries,
             'expenseByCategory' => $expenseByCategory,

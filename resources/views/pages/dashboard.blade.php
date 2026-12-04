@@ -7,6 +7,7 @@
         'selectedMonth' => $selectedMonth,
         'selectedMonthLabel' => $selectedMonthLabel,
         'summary' => $summary,
+        'savingsProgress' => $savingsProgress,
         'monthlySeries' => $monthlySeries,
         'expenseByCategory' => $expenseByCategory,
         'paymentSummaries' => $paymentSummaries,
@@ -82,6 +83,52 @@
             </div>
             <p class="mt-3 text-2xl sm:text-3xl font-bold tracking-tight text-white" x-text="state.summary.balance_formatted"></p>
             <p class="mt-1 text-xs text-blue-100">Selisih pemasukan dikurangi pengeluaran</p>
+        </div>
+    </div>
+
+    {{-- Kartu Target Tabungan Bulanan --}}
+    <div class="glass-card card-hover p-5 sm:p-6">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                    <h2 class="text-base font-semibold text-slate-900">Target Tabungan</h2>
+                    <span class="text-xs text-slate-500" x-text="'(' + state.selectedMonthLabel + ')'"></span>
+                    <template x-if="state.savingsProgress.has_target">
+                        <span
+                            class="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold border"
+                            :class="state.savingsProgress.achieved ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-800 border-amber-200'"
+                            x-text="state.savingsProgress.achieved ? 'Target Tercapai' : 'Belum Tercapai'"
+                        ></span>
+                    </template>
+                </div>
+                <p class="text-xs text-slate-500" x-show="state.savingsProgress.has_target">
+                    Realisasi tabungan: <span class="font-semibold text-slate-800" x-text="state.savingsProgress.actual_formatted"></span>
+                    dari target <span class="font-semibold text-blue-700" x-text="state.savingsProgress.target_formatted"></span>
+                    (selisih <span class="font-semibold" :class="state.savingsProgress.gap >= 0 ? 'text-emerald-600' : 'text-rose-600'" x-text="state.savingsProgress.gap_formatted"></span>)
+                </p>
+                <p class="text-xs text-slate-400" x-show="!state.savingsProgress.has_target">
+                    Belum ada target tabungan untuk bulan ini.
+                </p>
+            </div>
+
+            <div class="flex items-center gap-4 md:w-80">
+                <div class="flex-1" x-show="state.savingsProgress.has_target">
+                    <div class="flex items-center justify-between text-xs mb-1">
+                        <span class="text-slate-500">Capaian</span>
+                        <span class="font-bold text-slate-800" x-text="state.savingsProgress.percent + '%'"></span>
+                    </div>
+                    <div class="h-2.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                            class="h-full rounded-full transition-all duration-300"
+                            :class="state.savingsProgress.achieved ? 'bg-emerald-500' : 'bg-blue-600'"
+                            :style="`width: ${Math.min(100, Math.max(0, state.savingsProgress.percent))}%`"
+                        ></div>
+                    </div>
+                </div>
+                <a href="{{ route('analytics.optimization') }}" class="btn-secondary py-2 px-3 text-xs shrink-0">
+                    Atur Target &rarr;
+                </a>
+            </div>
         </div>
     </div>
 
@@ -233,6 +280,7 @@ document.addEventListener('alpine:init', () => {
             this.state.selectedMonth = data.selectedMonth;
             this.state.selectedMonthLabel = data.selectedMonthLabel;
             this.state.summary = data.summary;
+            this.state.savingsProgress = data.savingsProgress;
             this.state.monthlySeries = data.monthlySeries;
             this.state.expenseByCategory = data.expenseByCategory;
             this.state.paymentSummaries = data.paymentSummaries;

@@ -37,6 +37,11 @@ if [ -n "${DB_HOST:-}" ]; then
         TX_COUNT=$(php -r "require 'vendor/autoload.php'; \$app = require 'bootstrap/app.php'; \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo \App\Models\Transaction::count();" 2>/dev/null || echo "0")
         if [ "$TX_COUNT" = "0" ]; then
             php artisan db:seed --force
+        else
+            SAVING_COUNT=$(php -r "require 'vendor/autoload.php'; \$app = require 'bootstrap/app.php'; \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap(); echo \App\Models\SavingsTarget::count();" 2>/dev/null || echo "0")
+            if [ "$SAVING_COUNT" = "0" ]; then
+                php artisan db:seed --class=SavingsTargetSeeder --force
+            fi
         fi
     fi
 fi

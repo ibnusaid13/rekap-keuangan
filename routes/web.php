@@ -27,5 +27,6 @@ Route::get('/analisis/prediksi', [PredictionController::class, 'index'])->name('
 
 Route::get('/analisis/optimasi', [OptimizationController::class, 'index'])->name('analytics.optimization');
 Route::post('/analisis/optimasi/terapkan', [OptimizationController::class, 'applyBudgets'])->name('analytics.optimization.apply');
+Route::post('/analisis/optimasi/target-bulanan', [OptimizationController::class, 'saveMonthlyTarget'])->name('analytics.optimization.monthly-target');
 
 Route::get('/analisis/adaptif', [AdaptiveController::class, 'index'])->name('analytics.adaptive');

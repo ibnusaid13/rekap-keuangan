@@ -3,7 +3,7 @@
 namespace App\Services;
 
 use App\Models\Category;
-use App\Models\Transaction;
+use App\Models\SavingsTarget;
 
 class OptimizationService
 {
@@ -24,15 +24,21 @@ class OptimizationService
 
         $predictedIncome = $prediction['nextForecast']['income_ma'];
         $nextMonth = $prediction['nextMonth'];
+        $monthlySavingsReport = $this->buildMonthlySavingsReport($prediction['allMonths']);
 
         // Hitung rata-rata pengeluaran sekarang per kategori dari bulan lengkap
         $categoryAverages = $this->getCategoryAverages($completeMonthKeys, $monthCount);
         $totalCurrentAvg = array_sum(array_column($categoryAverages, 'current_avg'));
 
-        // Default target tabungan jika pengguna belum mengisi
+        // Default target tabungan dari data target bulan tersebut jika ada
         if ($targetSavings === null) {
-            $defaultSavings = max(0, $predictedIncome - $totalCurrentAvg);
-            $targetSavings = (int) (floor($defaultSavings / 50000) * 50000);
+            $savedTarget = SavingsTarget::where('month', $nextMonth['month'])->value('target_amount');
+            if ($savedTarget !== null) {
+                $targetSavings = (int) $savedTarget;
+            } else {
+                $defaultSavings = max(0, $predictedIncome - $totalCurrentAvg);
+                $targetSavings = (int) (floor($defaultSavings / 50000) * 50000);
+            }
         }
 
         $targetSavings = max(0, $targetSavings);
@@ -51,6 +57,7 @@ class OptimizationService
                 'needsEssentialCut' => true,
                 'message' => 'Target tabungan melebihi atau sama dengan prediksi pemasukan bulan depan. Turunkan target tabungan agar anggaran kebutuhan pokok tetap tersedia.',
                 'allocations' => [],
+                'monthlySavingsReport' => $monthlySavingsReport,
             ];
         }
 
@@ -69,6 +76,7 @@ class OptimizationService
                 'needsEssentialCut' => false,
                 'message' => 'Belum ada data pengeluaran lengkap untuk dibagi per kategori.',
                 'allocations' => [],
+                'monthlySavingsReport' => $monthlySavingsReport,
             ];
         }
 
@@ -100,6 +108,56 @@ class OptimizationService
             'needsEssentialCut' => $needsEssentialCut,
             'message' => $message,
             'allocations' => $allocations,
+            'monthlySavingsReport' => $monthlySavingsReport,
+        ];
+    }
+
+    private function buildMonthlySavingsReport(array $allMonths): array
+    {
+        $targetsByMonth = SavingsTarget::orderBy('month')->get()->keyBy('month');
+        $items = [];
+        $totalTarget = 0;
+        $totalActual = 0;
+        $achievedCount = 0;
+
+        foreach ($allMonths as $m) {
+            $ym = $m['month'];
+            $saved = $targetsByMonth->get($ym);
+            $targetAmount = $saved ? (int) $saved->target_amount : 0;
+            $actualSavings = $m['income'] - $m['expense'];
+            $difference = $actualSavings - $targetAmount;
+            $percent = $targetAmount > 0 ? round(max(0, ($actualSavings / $targetAmount) * 100), 1) : 0.0;
+            $achieved = $targetAmount > 0 && $actualSavings >= $targetAmount;
+
+            $totalTarget += $targetAmount;
+            $totalActual += $actualSavings;
+            if ($achieved) {
+                $achievedCount++;
+            }
+
+            $items[] = [
+                'month' => $ym,
+                'label' => $m['label'],
+                'is_complete' => $m['is_complete'],
+                'income' => $m['income'],
+                'expense' => $m['expense'],
+                'actual_savings' => $actualSavings,
+                'target_amount' => $targetAmount,
+                'notes' => $saved?->notes ?? '',
+                'difference' => $difference,
+                'percent' => $percent,
+                'achieved' => $achieved,
+            ];
+        }
+
+        return [
+            'items' => $items,
+            'summary' => [
+                'total_target' => $totalTarget,
+                'total_actual' => $totalActual,
+                'achieved_count' => $achievedCount,
+                'total_months' => count($items),
+            ],
         ];
     }
 
