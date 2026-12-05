@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\PaymentMethod;
 use App\Models\Transaction;
+use App\Services\GoogleSheetSyncService;
 use App\Support\Format;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -60,13 +61,21 @@ class TransactionController extends Controller
         ));
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(Request $request, GoogleSheetSyncService $sheetSync): RedirectResponse
     {
-        Transaction::create($this->validateTransaction($request));
+        $transaction = Transaction::create($this->validateTransaction($request));
+
+        $message = 'Transaksi berhasil ditambahkan.';
+        if ($sheetSync->isEnabled()) {
+            $synced = $sheetSync->appendTransaction($transaction);
+            $message = $synced
+                ? 'Transaksi berhasil ditambahkan dan otomatis tersimpan ke Google Sheets.'
+                : 'Transaksi berhasil ditambahkan ke database, namun sinkronisasi ke Google Sheets gagal.';
+        }
 
         return redirect()
             ->route('transactions.index')
-            ->with('success', 'Transaksi berhasil ditambahkan.');
+            ->with('success', $message);
     }
 
     public function update(Request $request, Transaction $transaction): RedirectResponse

@@ -7,6 +7,7 @@
     x-data="{
         showCreate: false,
         showEdit: false,
+        showSyncGuide: false,
         editForm: {
             id: null,
             date: '',
@@ -27,7 +28,23 @@
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
             <h1 class="text-2xl font-bold tracking-tight text-slate-900">Data Transaksi</h1>
-            <p class="mt-1 text-sm text-slate-500">Kelola seluruh catatan pemasukan dan pengeluaran bulanan.</p>
+            <div class="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+                <span>Kelola seluruh catatan pemasukan dan pengeluaran bulanan.</span>
+                @if (filled(config('services.google_sheets.webhook_url')))
+                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                        Auto-Sync Google Sheets Aktif
+                    </span>
+                @else
+                    <button
+                        type="button"
+                        @click="showSyncGuide = true"
+                        class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 border border-blue-200 hover:bg-blue-100 cursor-pointer"
+                    >
+                        Hubungkan Auto-Sync Google Sheets
+                    </button>
+                @endif
+            </div>
         </div>
         <button type="button" @click="showCreate = true" class="btn-primary">
             + Tambah Transaksi
@@ -303,6 +320,35 @@
                     <button type="submit" class="btn-primary">Simpan Perubahan</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+    {{-- Modal Panduan Auto-Sync Google Sheets --}}
+    <div x-cloak x-show="showSyncGuide" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+        <div @click.outside="showSyncGuide = false" class="glass-card bg-white w-full max-w-xl p-6 shadow-xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-lg font-bold text-slate-900">Hubungkan Auto-Sync Google Sheets</h2>
+                <button type="button" @click="showSyncGuide = false" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">&times;</button>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+                Agar setiap transaksi baru otomatis masuk ke <strong>Sheet1</strong> Google Sheets Anda:
+            </p>
+            <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1.5">
+                <li>Di Google Sheets, buka <strong>Extensions &rarr; Apps Script</strong> dan tempel kode berikut:</li>
+            </ol>
+            <pre class="rounded-xl bg-slate-900 text-slate-100 p-3 text-[11px] overflow-x-auto"><code>function doPost(e) {
+  const data = JSON.parse(e.postData.contents);
+  const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Sheet1");
+  sheet.appendRow([data.date, data.type, data.category, data.payment_method, data.description, data.amount]);
+  return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
+}</code></pre>
+            <ol start="2" class="list-decimal list-inside text-xs text-slate-600 space-y-1.5">
+                <li>Klik <strong>Deploy &rarr; New deployment &rarr; Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</li>
+                <li>Salin URL Web App tersebut ke variabel <code>GOOGLE_SHEETS_WEBHOOK_URL</code> di <code>.env</code> atau Docker.</li>
+            </ol>
+            <div class="flex justify-end">
+                <button type="button" @click="showSyncGuide = false" class="btn-primary">Tutup</button>
+            </div>
         </div>
     </div>
 </div>

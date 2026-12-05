@@ -25,6 +25,7 @@ services:
       CACHE_STORE: database
       QUEUE_CONNECTION: database
       AUTO_SEED: "true"
+      GOOGLE_SHEETS_WEBHOOK_URL: "${GOOGLE_SHEETS_WEBHOOK_URL:-}"
     depends_on:
       db:
         condition: service_healthy
