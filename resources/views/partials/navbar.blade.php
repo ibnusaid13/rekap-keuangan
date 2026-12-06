@@ -130,6 +130,12 @@
                         >
                             Adaptif
                         </a>
+                        <a
+                            href="{{ route('analytics.decision') }}"
+                            class="block rounded-xl px-3.5 py-2 text-sm transition-colors duration-150 {{ request()->routeIs('analytics.decision') ? 'bg-blue-50 font-semibold text-blue-700' : 'text-slate-700 hover:bg-blue-50/70 hover:text-blue-700' }}"
+                        >
+                            Keputusan
+                        </a>
                     </div>
                 </div>
 
@@ -236,6 +242,9 @@
                     </a>
                     <a href="{{ route('analytics.adaptive') }}" class="block rounded-lg px-3 py-2 text-sm {{ request()->routeIs('analytics.adaptive') ? 'bg-blue-600 text-white font-medium' : 'text-slate-600 hover:bg-blue-100/60' }}">
                         Adaptif
+                    </a>
+                    <a href="{{ route('analytics.decision') }}" class="block rounded-lg px-3 py-2 text-sm {{ request()->routeIs('analytics.decision') ? 'bg-blue-600 text-white font-medium' : 'text-slate-600 hover:bg-blue-100/60' }}">
+                        Keputusan
                     </a>
                 </div>
             </div>

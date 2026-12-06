@@ -79,7 +79,7 @@
     </section>
 
     {{-- Pintasan Fitur Utama --}}
-    <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <a href="{{ route('dashboard') }}" class="glass-card card-hover p-6 block group">
             <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-blue-50 text-blue-600 mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
                 <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -113,6 +113,18 @@
             <h2 class="text-base font-bold text-slate-900">3. Optimasi &amp; Adaptif</h2>
             <p class="mt-1.5 text-sm text-slate-600">
                 Simulasikan target tabungan bulan depan dan pantau status anggaran kategori secara adaptif.
+            </p>
+        </a>
+
+        <a href="{{ route('analytics.decision') }}" class="glass-card card-hover p-6 block group">
+            <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600 mb-4 group-hover:bg-blue-600 group-hover:text-white transition-colors">
+                <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+            </div>
+            <h2 class="text-base font-bold text-slate-900">4. Decision Support</h2>
+            <p class="mt-1.5 text-sm text-slate-600">
+                Rekomendasi keputusan prioritas, skor kesehatan kas, dan simulasi beli sekarang atau tunda.
             </p>
         </a>
     </section>

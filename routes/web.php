@@ -4,6 +4,7 @@ use App\Http\Controllers\AdaptiveController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CategoryController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DecisionSupportController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OptimizationController;
 use App\Http\Controllers\PredictionController;
@@ -19,6 +20,7 @@ Route::get('/kategori', [CategoryController::class, 'index'])->name('categories.
 Route::get('/analisis/prediksi', [PredictionController::class, 'index'])->name('analytics.prediction');
 Route::get('/analisis/optimasi', [OptimizationController::class, 'index'])->name('analytics.optimization');
 Route::get('/analisis/adaptif', [AdaptiveController::class, 'index'])->name('analytics.adaptive');
+Route::get('/analisis/keputusan', [DecisionSupportController::class, 'index'])->name('analytics.decision');
 
 // Autentikasi Pemilik
 Route::middleware('guest')->group(function () {
