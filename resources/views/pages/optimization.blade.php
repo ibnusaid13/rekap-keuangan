@@ -102,13 +102,15 @@
                     </p>
                 </div>
 
-                <form method="POST" action="{{ route('analytics.optimization.apply') }}">
-                    @csrf
-                    <input type="hidden" name="target_tabungan" value="{{ $targetSavings }}">
-                    <button type="submit" class="btn-secondary text-xs">
-                        Simpan ke Anggaran {{ $nextMonth['short_label'] }}
-                    </button>
-                </form>
+                @auth
+                    <form method="POST" action="{{ route('analytics.optimization.apply') }}">
+                        @csrf
+                        <input type="hidden" name="target_tabungan" value="{{ $targetSavings }}">
+                        <button type="submit" class="btn-secondary text-xs">
+                            Simpan ke Anggaran {{ $nextMonth['short_label'] }}
+                        </button>
+                    </form>
+                @endauth
             </div>
 
             <div class="overflow-x-auto">
@@ -202,7 +204,9 @@
                         <th class="px-5 py-3.5 font-semibold text-right">Target Tabungan</th>
                         <th class="px-5 py-3.5 font-semibold text-right">Selisih</th>
                         <th class="px-5 py-3.5 font-semibold text-center">Status</th>
-                        <th class="px-5 py-3.5 font-semibold text-right">Aksi</th>
+                        @auth
+                            <th class="px-5 py-3.5 font-semibold text-right">Aksi</th>
+                        @endauth
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -220,24 +224,33 @@
                                 {{ \App\Support\Format::rupiah($item['actual_savings']) }}
                             </td>
                             <td class="px-5 py-3.5 text-right whitespace-nowrap">
-                                <template x-if="editMonth !== '{{ $item['month'] }}'">
+                                @auth
+                                    <template x-if="editMonth !== '{{ $item['month'] }}'">
+                                        <div>
+                                            <span class="font-bold text-blue-700">{{ \App\Support\Format::rupiah($item['target_amount']) }}</span>
+                                            @if ($item['notes'])
+                                                <span class="block text-[11px] text-slate-400">{{ $item['notes'] }}</span>
+                                            @endif
+                                        </div>
+                                    </template>
+                                    <template x-if="editMonth === '{{ $item['month'] }}'">
+                                        <form method="POST" action="{{ route('analytics.optimization.monthly-target') }}" class="flex flex-col sm:flex-row items-end justify-end gap-2">
+                                            @csrf
+                                            <input type="hidden" name="month" value="{{ $item['month'] }}">
+                                            <input type="number" name="target_amount" min="0" step="50000" x-model="editAmount" required class="input-field py-1.5 w-32 text-right">
+                                            <input type="text" name="notes" x-model="editNotes" placeholder="Catatan" class="input-field py-1.5 w-36">
+                                            <button type="submit" class="btn-primary py-1.5 px-3 text-xs">Simpan</button>
+                                            <button type="button" @click="editMonth = null" class="btn-secondary py-1.5 px-3 text-xs">Batal</button>
+                                        </form>
+                                    </template>
+                                @else
                                     <div>
                                         <span class="font-bold text-blue-700">{{ \App\Support\Format::rupiah($item['target_amount']) }}</span>
                                         @if ($item['notes'])
                                             <span class="block text-[11px] text-slate-400">{{ $item['notes'] }}</span>
                                         @endif
                                     </div>
-                                </template>
-                                <template x-if="editMonth === '{{ $item['month'] }}'">
-                                    <form method="POST" action="{{ route('analytics.optimization.monthly-target') }}" class="flex flex-col sm:flex-row items-end justify-end gap-2">
-                                        @csrf
-                                        <input type="hidden" name="month" value="{{ $item['month'] }}">
-                                        <input type="number" name="target_amount" min="0" step="50000" x-model="editAmount" required class="input-field py-1.5 w-32 text-right">
-                                        <input type="text" name="notes" x-model="editNotes" placeholder="Catatan" class="input-field py-1.5 w-36">
-                                        <button type="submit" class="btn-primary py-1.5 px-3 text-xs">Simpan</button>
-                                        <button type="button" @click="editMonth = null" class="btn-secondary py-1.5 px-3 text-xs">Batal</button>
-                                    </form>
-                                </template>
+                                @endauth
                             </td>
                             <td class="px-5 py-3.5 text-right font-semibold whitespace-nowrap {{ $item['difference'] >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">
                                 {{ \App\Support\Format::rupiah($item['difference'], true) }}
@@ -257,16 +270,18 @@
                                     </span>
                                 @endif
                             </td>
-                            <td class="px-5 py-3.5 text-right whitespace-nowrap">
-                                <button
-                                    type="button"
-                                    x-show="editMonth !== '{{ $item['month'] }}'"
-                                    @click='startEdit(@json($item['month']), {{ $item['target_amount'] }}, @json($item['notes']))'
-                                    class="rounded-lg px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer"
-                                >
-                                    Ubah Target
-                                </button>
-                            </td>
+                            @auth
+                                <td class="px-5 py-3.5 text-right whitespace-nowrap">
+                                    <button
+                                        type="button"
+                                        x-show="editMonth !== '{{ $item['month'] }}'"
+                                        @click='startEdit(@json($item['month']), {{ $item['target_amount'] }}, @json($item['notes']))'
+                                        class="rounded-lg px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer"
+                                    >
+                                        Ubah Target
+                                    </button>
+                                </td>
+                            @endauth
                         </tr>
                     @endforeach
                 </tbody>
@@ -278,7 +293,7 @@
                         <td class="px-5 py-3.5 text-right {{ ($monthlySavingsReport['summary']['total_actual'] - $monthlySavingsReport['summary']['total_target']) >= 0 ? 'text-emerald-600' : 'text-rose-600' }}">
                             {{ \App\Support\Format::rupiah($monthlySavingsReport['summary']['total_actual'] - $monthlySavingsReport['summary']['total_target'], true) }}
                         </td>
-                        <td colspan="2"></td>
+                        <td colspan="{{ auth()->check() ? 2 : 1 }}"></td>
                     </tr>
                 </tfoot>
             </table>

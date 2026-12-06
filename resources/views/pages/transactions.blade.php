@@ -30,25 +30,33 @@
             <h1 class="text-2xl font-bold tracking-tight text-slate-900">Data Transaksi</h1>
             <div class="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">
                 <span>Kelola seluruh catatan pemasukan dan pengeluaran bulanan.</span>
-                @if (filled(config('services.google_sheets.webhook_url')))
-                    <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
-                        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
-                        Auto-Sync Google Sheets Aktif
-                    </span>
-                @else
-                    <button
-                        type="button"
-                        @click="showSyncGuide = true"
-                        class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 border border-blue-200 hover:bg-blue-100 cursor-pointer"
-                    >
-                        Hubungkan Auto-Sync Google Sheets
-                    </button>
-                @endif
+                @auth
+                    @if (filled(config('services.google_sheets.webhook_url')))
+                        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                            Auto-Sync Google Sheets Aktif
+                        </span>
+                    @else
+                        <button
+                            type="button"
+                            @click="showSyncGuide = true"
+                            class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 border border-blue-200 hover:bg-blue-100 cursor-pointer"
+                        >
+                            Hubungkan Auto-Sync Google Sheets
+                        </button>
+                    @endif
+                @endauth
             </div>
         </div>
-        <button type="button" @click="showCreate = true" class="btn-primary">
-            + Tambah Transaksi
-        </button>
+        @auth
+            <button type="button" @click="showCreate = true" class="btn-primary">
+                + Tambah Transaksi
+            </button>
+        @else
+            <a href="{{ route('login') }}" class="btn-secondary text-xs">
+                Login untuk Kelola Data
+            </a>
+        @endauth
     </div>
 
     {{-- Validasi Error --}}
@@ -113,7 +121,9 @@
                         <th class="px-5 py-3.5 font-semibold">Metode</th>
                         <th class="px-5 py-3.5 font-semibold">Keterangan</th>
                         <th class="px-5 py-3.5 font-semibold text-right">Nominal</th>
-                        <th class="px-5 py-3.5 font-semibold text-right">Aksi</th>
+                        @auth
+                            <th class="px-5 py-3.5 font-semibold text-right">Aksi</th>
+                        @endauth
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
@@ -156,35 +166,37 @@
                             <td class="px-5 py-3.5 whitespace-nowrap text-right font-semibold {{ $trx->type === 'income' ? 'text-emerald-600' : 'text-rose-600' }}">
                                 {{ \App\Support\Format::rupiah($trx->amount) }}
                             </td>
-                            <td class="px-5 py-3.5 whitespace-nowrap text-right">
-                                <div class="inline-flex items-center gap-2">
-                                    <button
-                                        type="button"
-                                        @click='openEdit(@json($trxPayload))'
-                                        class="rounded-lg px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer"
-                                    >
-                                        Ubah
-                                    </button>
-                                    <form
-                                        method="POST"
-                                        action="{{ route('transactions.destroy', $trx) }}"
-                                        onsubmit="return confirm('Yakin ingin menghapus transaksi ini?')"
-                                    >
-                                        @csrf
-                                        @method('DELETE')
+                            @auth
+                                <td class="px-5 py-3.5 whitespace-nowrap text-right">
+                                    <div class="inline-flex items-center gap-2">
                                         <button
-                                            type="submit"
-                                            class="rounded-lg px-2.5 py-1 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 transition-colors cursor-pointer"
+                                            type="button"
+                                            @click='openEdit(@json($trxPayload))'
+                                            class="rounded-lg px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer"
                                         >
-                                            Hapus
+                                            Ubah
                                         </button>
-                                    </form>
-                                </div>
-                            </td>
+                                        <form
+                                            method="POST"
+                                            action="{{ route('transactions.destroy', $trx) }}"
+                                            onsubmit="return confirm('Yakin ingin menghapus transaksi ini?')"
+                                        >
+                                            @csrf
+                                            @method('DELETE')
+                                            <button
+                                                type="submit"
+                                                class="rounded-lg px-2.5 py-1 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 transition-colors cursor-pointer"
+                                            >
+                                                Hapus
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            @endauth
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="px-5 py-10 text-center text-slate-400">
+                            <td colspan="{{ auth()->check() ? 7 : 6 }}" class="px-5 py-10 text-center text-slate-400">
                                 Tidak ada data transaksi yang sesuai dengan filter.
                             </td>
                         </tr>
@@ -200,6 +212,7 @@
         @endif
     </div>
 
+    @auth
     {{-- Modal Tambah Transaksi --}}
     <div x-cloak x-show="showCreate" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
         <div @click.outside="showCreate = false" class="glass-card bg-white w-full max-w-lg p-6 shadow-xl">
@@ -351,5 +364,6 @@
             </div>
         </div>
     </div>
+    @endauth
 </div>
 @endsection

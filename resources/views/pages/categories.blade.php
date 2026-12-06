@@ -14,9 +14,16 @@
     }"
     class="space-y-6"
 >
-    <div>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900">Data Kategori</h1>
-        <p class="mt-1 text-sm text-slate-500">Daftar kategori transaksi yang digunakan pada pemasukan dan pengeluaran.</p>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Data Kategori</h1>
+            <p class="mt-1 text-sm text-slate-500">Daftar kategori transaksi yang digunakan pada pemasukan dan pengeluaran.</p>
+        </div>
+        @guest
+            <a href="{{ route('login') }}" class="btn-secondary text-xs">
+                Login untuk Kelola Kategori
+            </a>
+        @endguest
     </div>
 
     @if ($errors->any())
@@ -27,71 +34,81 @@
         </div>
     @endif
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-        {{-- Form Tambah Kategori --}}
-        <div class="glass-card card-hover p-6">
-            <h2 class="text-base font-semibold text-slate-900 mb-4">Tambah Kategori Baru</h2>
-            <form method="POST" action="{{ route('categories.store') }}" class="space-y-4">
-                @csrf
-                <div>
-                    <label for="category-name" class="block text-xs font-semibold text-slate-600 mb-1">Nama Kategori</label>
-                    <input
-                        id="category-name"
-                        type="text"
-                        name="name"
-                        value="{{ old('name') }}"
-                        placeholder="Contoh: Kesehatan"
-                        required
-                        class="input-field"
-                    >
-                </div>
-                <button type="submit" class="btn-primary w-full">+ Tambah Kategori</button>
-            </form>
-        </div>
+    <div class="grid grid-cols-1 {{ auth()->check() ? 'lg:grid-cols-3' : '' }} gap-6 items-start">
+        {{-- Form Tambah Kategori (Khusus Pemilik) --}}
+        @auth
+            <div class="glass-card card-hover p-6">
+                <h2 class="text-base font-semibold text-slate-900 mb-4">Tambah Kategori Baru</h2>
+                <form method="POST" action="{{ route('categories.store') }}" class="space-y-4">
+                    @csrf
+                    <div>
+                        <label for="category-name" class="block text-xs font-semibold text-slate-600 mb-1">Nama Kategori</label>
+                        <input
+                            id="category-name"
+                            type="text"
+                            name="name"
+                            value="{{ old('name') }}"
+                            placeholder="Contoh: Kesehatan"
+                            required
+                            class="input-field"
+                        >
+                    </div>
+                    <button type="submit" class="btn-primary w-full">+ Tambah Kategori</button>
+                </form>
+            </div>
+        @endauth
 
         {{-- Daftar Kategori --}}
-        <div class="glass-card overflow-hidden lg:col-span-2">
+        <div class="glass-card overflow-hidden {{ auth()->check() ? 'lg:col-span-2' : '' }}">
             <table class="w-full text-left text-sm">
                 <thead class="bg-blue-50/70 border-b border-blue-100 text-xs uppercase tracking-wider text-slate-600">
                     <tr>
                         <th class="px-5 py-3.5 font-semibold">Nama Kategori</th>
                         <th class="px-5 py-3.5 font-semibold text-center">Jumlah Transaksi</th>
-                        <th class="px-5 py-3.5 font-semibold text-right">Aksi</th>
+                        @auth
+                            <th class="px-5 py-3.5 font-semibold text-right">Aksi</th>
+                        @endauth
                     </tr>
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @foreach ($categories as $category)
                         <tr class="hover:bg-blue-50/40 transition-colors">
                             <td class="px-5 py-3.5">
-                                <template x-if="editId !== {{ $category->id }}">
-                                    <span class="font-medium text-slate-800">{{ $category->name }}</span>
-                                </template>
+                                @auth
+                                    <template x-if="editId !== {{ $category->id }}">
+                                        <span class="font-medium text-slate-800">{{ $category->name }}</span>
+                                    </template>
 
-                                <template x-if="editId === {{ $category->id }}">
-                                    <form method="POST" action="{{ route('categories.update', $category) }}" class="flex items-center gap-2">
-                                        @csrf
-                                        @method('PUT')
-                                        <input type="text" name="name" x-model="editName" required class="input-field py-1.5">
-                                        <button type="submit" class="btn-primary py-1.5 px-3 text-xs">Simpan</button>
-                                        <button type="button" @click="editId = null" class="btn-secondary py-1.5 px-3 text-xs">Batal</button>
-                                    </form>
-                                </template>
+                                    <template x-if="editId === {{ $category->id }}">
+                                        <form method="POST" action="{{ route('categories.update', $category) }}" class="flex items-center gap-2">
+                                            @csrf
+                                            @method('PUT')
+                                            <input type="text" name="name" x-model="editName" required class="input-field py-1.5">
+                                            <button type="submit" class="btn-primary py-1.5 px-3 text-xs">Simpan</button>
+                                            <button type="button" @click="editId = null" class="btn-secondary py-1.5 px-3 text-xs">Batal</button>
+                                        </form>
+                                    </template>
+                                @else
+                                    <span class="font-medium text-slate-800">{{ $category->name }}</span>
+                                @endauth
                             </td>
                             <td class="px-5 py-3.5 text-center">
                                 <span class="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
                                     {{ $category->transactions_count }}
                                 </span>
                             </td>
-                            <td class="px-5 py-3.5 text-right">
-                                <button
-                                    type="button"
-                                    x-show="editId !== {{ $category->id }}"
-                                    @click='startEdit({{ $category->id }}, @json($category->name))'
-                                    class="rounded-lg px-3 py-1 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer"
-                                >
-                                    Ubah
-                                </button>
-                            </td>
+                            @auth
+                                <td class="px-5 py-3.5 text-right">
+                                    <button
+                                        type="button"
+                                        x-show="editId !== {{ $category->id }}"
+                                        @click='startEdit({{ $category->id }}, @json($category->name))'
+                                        class="rounded-lg px-3 py-1 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer"
+                                    >
+                                        Ubah
+                                    </button>
+                                </td>
+                            @endauth
                         </tr>
                     @endforeach
                 </tbody>

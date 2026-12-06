@@ -132,6 +132,35 @@
                         </a>
                     </div>
                 </div>
+
+                {{-- Status Login / Tombol Pemilik --}}
+                <div class="ml-2 pl-2 border-l border-blue-100 flex items-center gap-2">
+                    @auth
+                        <span class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-semibold text-emerald-700 border border-emerald-200/80">
+                            <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                            Pemilik
+                        </span>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button
+                                type="submit"
+                                class="px-3 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:bg-rose-50 hover:text-rose-700 transition-colors cursor-pointer"
+                            >
+                                Keluar
+                            </button>
+                        </form>
+                    @else
+                        <a
+                            href="{{ route('login') }}"
+                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border border-blue-200 bg-blue-50/70 text-blue-700 hover:bg-blue-100 transition-colors"
+                        >
+                            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                            </svg>
+                            <span>Login</span>
+                        </a>
+                    @endauth
+                </div>
             </div>
 
             {{-- Mobile Hamburger Button --}}
@@ -209,6 +238,30 @@
                         Adaptif
                     </a>
                 </div>
+            </div>
+
+            <div class="pt-2 border-t border-blue-100/70">
+                @auth
+                    <div class="flex items-center justify-between px-3.5 py-2">
+                        <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+                            <span class="h-2 w-2 rounded-full bg-emerald-500"></span>
+                            Mode Pemilik ({{ auth()->user()->name }})
+                        </span>
+                        <form method="POST" action="{{ route('logout') }}">
+                            @csrf
+                            <button type="submit" class="rounded-lg bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 cursor-pointer">
+                                Keluar
+                            </button>
+                        </form>
+                    </div>
+                @else
+                    <a
+                        href="{{ route('login') }}"
+                        class="block rounded-xl px-3.5 py-2.5 text-center text-sm font-semibold border border-blue-200 bg-blue-50/80 text-blue-700"
+                    >
+                        Login Pemilik
+                    </a>
+                @endauth
             </div>
         </div>
     </nav>

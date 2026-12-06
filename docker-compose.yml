@@ -26,6 +26,9 @@ services:
       QUEUE_CONNECTION: database
       AUTO_SEED: "true"
       GOOGLE_SHEETS_WEBHOOK_URL: "https://script.google.com/macros/s/AKfycbyIslf0zxylqUroSeT2FntdXuLl1Vdz7w3GUAANA3LogA3QQGZGE0dhcgHuefeUcRCf/exec"
+      ADMIN_NAME: "${ADMIN_NAME:-Ibnu Said}"
+      ADMIN_EMAIL: "${ADMIN_EMAIL:-ibnusaid500@gmail.com}"
+      ADMIN_PASSWORD: "${ADMIN_PASSWORD:-}"
     depends_on:
       db:
         condition: service_healthy
