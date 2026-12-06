@@ -160,7 +160,7 @@ class DecisionSupportService
         if ($score >= 80) {
             return [
                 'label' => 'Sangat Sehat',
-                'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70',
                 'summary' => 'Arus kas kuat dan dana cadangan aman. Fokus pertahankan disiplin dan alokasikan surplus ke tabungan produktif.',
             ];
         }
@@ -168,14 +168,14 @@ class DecisionSupportService
         if ($score >= 60) {
             return [
                 'label' => 'Cukup Sehat (Perlu Optimasi)',
-                'badge_class' => 'bg-blue-50 text-blue-700 border-blue-200',
+                'badge_class' => 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/70',
                 'summary' => 'Kondisi kas positif dan memiliki cadangan, namun beberapa kategori pengeluaran masih melewati batas sehingga perlu dikendalikan.',
             ];
         }
 
         return [
             'label' => 'Perlu Pengendalian Ketat',
-            'badge_class' => 'bg-rose-50 text-rose-700 border-rose-200',
+            'badge_class' => 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/70',
             'summary' => 'Pengeluaran mendekati atau melebihi kapasitas aman. Prioritaskan kebutuhan pokok dan tunda pengeluaran keinginan.',
         ];
     }
@@ -298,7 +298,7 @@ class DecisionSupportService
                 'verdict' => 'Masukkan nominal rencana pembelian untuk melihat rekomendasi keputusan.',
                 'status' => 'info',
                 'badge' => 'Menunggu Input',
-                'badge_class' => 'bg-slate-100 text-slate-700 border-slate-200',
+                'badge_class' => 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700',
                 'reason' => '-',
             ];
         }
@@ -311,7 +311,7 @@ class DecisionSupportService
                 'priority' => $priority,
                 'status' => 'approved',
                 'badge' => 'DIREKOMENDASIKAN (Beli Tunai)',
-                'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200',
+                'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70',
                 'verdict' => "Pembelian {$defaultName} aman dilakukan bulan depan tanpa mengganggu target tabungan.",
                 'reason' => 'Masih tersedia estimasi ruang anggaran bebas sebesar ' . Format::rupiah($projectedFreeBuffer)
                     . ' setelah dikurangi prediksi pengeluaran dan target tabungan ' . Format::rupiah($nextSavingsTarget) . '.',
@@ -326,7 +326,7 @@ class DecisionSupportService
                 'priority' => $priority,
                 'status' => 'conditional',
                 'badge' => 'BOLEH DIBELI (Gunakan Surplus Kas)',
-                'badge_class' => 'bg-blue-50 text-blue-700 border-blue-200',
+                'badge_class' => 'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800/70',
                 'verdict' => "Karena bersifat kebutuhan penting, {$defaultName} dapat dibeli memakai kelebihan saldo kas.",
                 'reason' => 'Saldo kas Anda memiliki kelebihan ' . Format::rupiah($excessCashAboveReserve)
                     . ' di atas batas dana darurat 3 bulan (' . Format::rupiah($emergencyReserve) . '), sehingga dana darurat utama tetap aman.',
@@ -343,7 +343,7 @@ class DecisionSupportService
             'priority' => $priority,
             'status' => 'delayed',
             'badge' => 'TUNDA & TABUNG BERTAHAP',
-            'badge_class' => 'bg-amber-50 text-amber-800 border-amber-200',
+            'badge_class' => 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70',
             'verdict' => "Tunda pembelian {$defaultName} bulan ini agar target tabungan " . Format::rupiah($nextSavingsTarget) . ' tidak gagal.',
             'reason' => 'Nominal ' . Format::rupiah($defaultCost) . ' melebihi sisa ruang anggaran bebas bulan depan ('
                 . Format::rupiah($projectedFreeBuffer) . '). Sisihkan sekitar '

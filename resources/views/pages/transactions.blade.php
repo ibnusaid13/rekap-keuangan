@@ -27,12 +27,12 @@
     {{-- Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Data Transaksi</h1>
-            <div class="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500">
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Data Transaksi</h1>
+            <div class="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-500 dark:text-slate-400">
                 <span>Kelola seluruh catatan pemasukan dan pengeluaran bulanan.</span>
                 @auth
                     @if (filled(config('services.google_sheets.webhook_url')))
-                        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200">
+                        <span class="inline-flex items-center gap-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70">
                             <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
                             Auto-Sync Google Sheets Aktif
                         </span>
@@ -40,7 +40,7 @@
                         <button
                             type="button"
                             @click="showSyncGuide = true"
-                            class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 border border-blue-200 hover:bg-blue-100 cursor-pointer"
+                            class="inline-flex items-center gap-1 rounded-full bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/70 hover:bg-blue-100 dark:hover:bg-blue-900/60 cursor-pointer"
                         >
                             Hubungkan Auto-Sync Google Sheets
                         </button>
@@ -61,7 +61,7 @@
 
     {{-- Validasi Error --}}
     @if ($errors->any())
-        <div class="rounded-2xl border border-rose-200 bg-rose-50/90 p-4 text-sm text-rose-800">
+        <div class="rounded-2xl border border-rose-200 dark:border-rose-800/70 bg-rose-50/90 dark:bg-rose-950/60 p-4 text-sm text-rose-800 dark:text-rose-200">
             <p class="font-semibold mb-1">Periksa kembali input Anda:</p>
             <ul class="list-disc list-inside space-y-0.5">
                 @foreach ($errors->all() as $error)
@@ -113,7 +113,7 @@
     <div class="glass-card overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-sm">
-                <thead class="bg-blue-50/70 border-b border-blue-100 text-xs uppercase tracking-wider text-slate-600">
+                <thead class="bg-blue-50/70 dark:bg-slate-800/80 border-b border-blue-100 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
                     <tr>
                         <th class="px-5 py-3.5 font-semibold">Tanggal</th>
                         <th class="px-5 py-3.5 font-semibold">Tipe</th>
@@ -126,7 +126,7 @@
                         @endauth
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                     @forelse ($transactions as $trx)
                         @php
                             $trxPayload = [
@@ -139,31 +139,31 @@
                                 'amount' => $trx->amount,
                             ];
                         @endphp
-                        <tr class="hover:bg-blue-50/40 transition-colors">
-                            <td class="px-5 py-3.5 whitespace-nowrap text-slate-600">
+                        <tr class="hover:bg-blue-50/40 dark:hover:bg-slate-800/60 transition-colors">
+                            <td class="px-5 py-3.5 whitespace-nowrap text-slate-600 dark:text-slate-400">
                                 {{ $trx->date->translatedFormat('d M Y') }}
                             </td>
                             <td class="px-5 py-3.5 whitespace-nowrap">
                                 @if ($trx->type === 'income')
-                                    <span class="inline-flex items-center rounded-full bg-emerald-50 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 border border-emerald-200/70">
+                                    <span class="inline-flex items-center rounded-full bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 border border-emerald-200/70 dark:border-emerald-800/70">
                                         Pemasukan
                                     </span>
                                 @else
-                                    <span class="inline-flex items-center rounded-full bg-rose-50 px-2.5 py-0.5 text-xs font-semibold text-rose-700 border border-rose-200/70">
+                                    <span class="inline-flex items-center rounded-full bg-rose-50 dark:bg-rose-950/60 px-2.5 py-0.5 text-xs font-semibold text-rose-700 dark:text-rose-300 border border-rose-200/70 dark:border-rose-800/70">
                                         Pengeluaran
                                     </span>
                                 @endif
                             </td>
-                            <td class="px-5 py-3.5 whitespace-nowrap font-medium text-slate-800">
+                            <td class="px-5 py-3.5 whitespace-nowrap font-medium text-slate-800 dark:text-slate-200">
                                 {{ $trx->category->name }}
                             </td>
-                            <td class="px-5 py-3.5 whitespace-nowrap text-slate-600">
+                            <td class="px-5 py-3.5 whitespace-nowrap text-slate-600 dark:text-slate-400">
                                 {{ $trx->paymentMethod->name }}
                             </td>
-                            <td class="px-5 py-3.5 text-slate-600 max-w-xs truncate">
+                            <td class="px-5 py-3.5 text-slate-600 dark:text-slate-300 max-w-xs truncate">
                                 {{ $trx->description ?: '-' }}
                             </td>
-                            <td class="px-5 py-3.5 whitespace-nowrap text-right font-semibold {{ $trx->type === 'income' ? 'text-emerald-600' : 'text-rose-600' }}">
+                            <td class="px-5 py-3.5 whitespace-nowrap text-right font-semibold {{ $trx->type === 'income' ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400' }}">
                                 {{ \App\Support\Format::rupiah($trx->amount) }}
                             </td>
                             @auth
@@ -172,7 +172,7 @@
                                         <button
                                             type="button"
                                             @click='openEdit(@json($trxPayload))'
-                                            class="rounded-lg px-2.5 py-1 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer"
+                                            class="rounded-lg px-2.5 py-1 text-xs font-semibold text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors cursor-pointer"
                                         >
                                             Ubah
                                         </button>
@@ -185,7 +185,7 @@
                                             @method('DELETE')
                                             <button
                                                 type="submit"
-                                                class="rounded-lg px-2.5 py-1 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 transition-colors cursor-pointer"
+                                                class="rounded-lg px-2.5 py-1 text-xs font-semibold text-rose-700 dark:text-rose-300 bg-rose-50 dark:bg-rose-950/60 hover:bg-rose-100 dark:hover:bg-rose-900/60 transition-colors cursor-pointer"
                                             >
                                                 Hapus
                                             </button>
@@ -196,7 +196,7 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="{{ auth()->check() ? 7 : 6 }}" class="px-5 py-10 text-center text-slate-400">
+                            <td colspan="{{ auth()->check() ? 7 : 6 }}" class="px-5 py-10 text-center text-slate-400 dark:text-slate-500">
                                 Tidak ada data transaksi yang sesuai dengan filter.
                             </td>
                         </tr>
@@ -206,7 +206,7 @@
         </div>
 
         @if ($transactions->hasPages())
-            <div class="border-t border-blue-100/70 px-5 py-4 bg-white/60">
+            <div class="border-t border-blue-100/70 dark:border-slate-800 px-5 py-4 bg-white/60 dark:bg-slate-900/60">
                 {{ $transactions->links() }}
             </div>
         @endif
@@ -214,22 +214,22 @@
 
     @auth
     {{-- Modal Tambah Transaksi --}}
-    <div x-cloak x-show="showCreate" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
-        <div @click.outside="showCreate = false" class="glass-card bg-white w-full max-w-lg p-6 shadow-xl">
+    <div x-cloak x-show="showCreate" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-slate-950/70 backdrop-blur-xs p-4">
+        <div @click.outside="showCreate = false" class="glass-card bg-white dark:bg-slate-900 w-full max-w-lg p-6 shadow-xl">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="text-lg font-bold text-slate-900">Tambah Transaksi</h2>
-                <button type="button" @click="showCreate = false" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">&times;</button>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Tambah Transaksi</h2>
+                <button type="button" @click="showCreate = false" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 text-xl cursor-pointer">&times;</button>
             </div>
 
             <form method="POST" action="{{ route('transactions.store') }}" class="space-y-4">
                 @csrf
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tanggal</label>
                         <input type="date" name="date" value="{{ old('date', now()->format('Y-m-d')) }}" required class="input-field">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tipe Transaksi</label>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tipe Transaksi</label>
                         <select name="type" required class="input-field">
                             <option value="expense" @selected(old('type') === 'expense')>Pengeluaran</option>
                             <option value="income" @selected(old('type') === 'income')>Pemasukan</option>
@@ -239,7 +239,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Kategori</label>
                         <select name="category_id" required class="input-field">
                             @foreach ($categories as $cat)
                                 <option value="{{ $cat->id }}">{{ $cat->name }}</option>
@@ -247,7 +247,7 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Metode Pembayaran</label>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Metode Pembayaran</label>
                         <select name="payment_method_id" required class="input-field">
                             @foreach ($paymentMethods as $pm)
                                 <option value="{{ $pm->id }}">{{ $pm->name }}</option>
@@ -257,12 +257,12 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal (Rp)</label>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nominal (Rp)</label>
                     <input type="number" name="amount" min="1" step="1" placeholder="Contoh: 25000" required class="input-field">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan</label>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Keterangan</label>
                     <input type="text" name="description" maxlength="500" placeholder="Contoh: Makan siang" class="input-field">
                 </div>
 
@@ -275,11 +275,11 @@
     </div>
 
     {{-- Modal Ubah Transaksi --}}
-    <div x-cloak x-show="showEdit" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
-        <div @click.outside="showEdit = false" class="glass-card bg-white w-full max-w-lg p-6 shadow-xl">
+    <div x-cloak x-show="showEdit" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-slate-950/70 backdrop-blur-xs p-4">
+        <div @click.outside="showEdit = false" class="glass-card bg-white dark:bg-slate-900 w-full max-w-lg p-6 shadow-xl">
             <div class="flex items-center justify-between mb-4">
-                <h2 class="text-lg font-bold text-slate-900">Ubah Transaksi</h2>
-                <button type="button" @click="showEdit = false" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">&times;</button>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Ubah Transaksi</h2>
+                <button type="button" @click="showEdit = false" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 text-xl cursor-pointer">&times;</button>
             </div>
 
             <form method="POST" :action="`{{ url('/transaksi') }}/${editForm.id}`" class="space-y-4">
@@ -287,11 +287,11 @@
                 @method('PUT')
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tanggal</label>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tanggal</label>
                         <input type="date" name="date" x-model="editForm.date" required class="input-field">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Tipe Transaksi</label>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tipe Transaksi</label>
                         <select name="type" x-model="editForm.type" required class="input-field">
                             <option value="expense">Pengeluaran</option>
                             <option value="income">Pemasukan</option>
@@ -301,7 +301,7 @@
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Kategori</label>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Kategori</label>
                         <select name="category_id" x-model="editForm.category_id" required class="input-field">
                             @foreach ($categories as $cat)
                                 <option value="{{ $cat->id }}">{{ $cat->name }}</option>
@@ -309,7 +309,7 @@
                         </select>
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Metode Pembayaran</label>
+                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Metode Pembayaran</label>
                         <select name="payment_method_id" x-model="editForm.payment_method_id" required class="input-field">
                             @foreach ($paymentMethods as $pm)
                                 <option value="{{ $pm->id }}">{{ $pm->name }}</option>
@@ -319,12 +319,12 @@
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Nominal (Rp)</label>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nominal (Rp)</label>
                     <input type="number" name="amount" min="1" step="1" x-model="editForm.amount" required class="input-field">
                 </div>
 
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Keterangan</label>
+                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Keterangan</label>
                     <input type="text" name="description" maxlength="500" x-model="editForm.description" class="input-field">
                 </div>
 
@@ -337,25 +337,25 @@
     </div>
 
     {{-- Modal Panduan Auto-Sync Google Sheets --}}
-    <div x-cloak x-show="showSyncGuide" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
-        <div @click.outside="showSyncGuide = false" class="glass-card bg-white w-full max-w-xl p-6 shadow-xl space-y-4">
+    <div x-cloak x-show="showSyncGuide" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 dark:bg-slate-950/70 backdrop-blur-xs p-4">
+        <div @click.outside="showSyncGuide = false" class="glass-card bg-white dark:bg-slate-900 w-full max-w-xl p-6 shadow-xl space-y-4">
             <div class="flex items-center justify-between">
-                <h2 class="text-lg font-bold text-slate-900">Hubungkan Auto-Sync Google Sheets</h2>
-                <button type="button" @click="showSyncGuide = false" class="text-slate-400 hover:text-slate-700 text-xl cursor-pointer">&times;</button>
+                <h2 class="text-lg font-bold text-slate-900 dark:text-white">Hubungkan Auto-Sync Google Sheets</h2>
+                <button type="button" @click="showSyncGuide = false" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 text-xl cursor-pointer">&times;</button>
             </div>
-            <p class="text-xs text-slate-600 leading-relaxed">
+            <p class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 Agar setiap transaksi baru otomatis masuk ke <strong>Sheet1</strong> Google Sheets Anda:
             </p>
-            <ol class="list-decimal list-inside text-xs text-slate-600 space-y-1.5">
+            <ol class="list-decimal list-inside text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
                 <li>Di Google Sheets, buka <strong>Extensions &rarr; Apps Script</strong> dan tempel kode berikut:</li>
             </ol>
-            <pre class="rounded-xl bg-slate-900 text-slate-100 p-3 text-[11px] overflow-x-auto"><code>function doPost(e) {
+            <pre class="rounded-xl bg-slate-950 border border-slate-800 text-slate-100 p-3 text-[11px] overflow-x-auto"><code>function doPost(e) {
   const data = JSON.parse(e.postData.contents);
   const sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName("Sheet1");
   sheet.appendRow([data.date, data.type, data.category, data.payment_method, data.description, data.amount]);
   return ContentService.createTextOutput(JSON.stringify({ ok: true })).setMimeType(ContentService.MimeType.JSON);
 }</code></pre>
-            <ol start="2" class="list-decimal list-inside text-xs text-slate-600 space-y-1.5">
+            <ol start="2" class="list-decimal list-inside text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
                 <li>Klik <strong>Deploy &rarr; New deployment &rarr; Web app</strong> (Execute as: <em>Me</em>, Who has access: <em>Anyone</em>).</li>
                 <li>Salin URL Web App tersebut ke variabel <code>GOOGLE_SHEETS_WEBHOOK_URL</code> di <code>.env</code> atau Docker.</li>
             </ol>

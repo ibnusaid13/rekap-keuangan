@@ -16,8 +16,8 @@
 >
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-bold tracking-tight text-slate-900">Data Kategori</h1>
-            <p class="mt-1 text-sm text-slate-500">Daftar kategori transaksi yang digunakan pada pemasukan dan pengeluaran.</p>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Data Kategori</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">Daftar kategori transaksi yang digunakan pada pemasukan dan pengeluaran.</p>
         </div>
         @guest
             <a href="{{ route('login') }}" class="btn-secondary text-xs">
@@ -27,7 +27,7 @@
     </div>
 
     @if ($errors->any())
-        <div class="rounded-2xl border border-rose-200 bg-rose-50/90 p-4 text-sm text-rose-800">
+        <div class="rounded-2xl border border-rose-200 bg-rose-50/90 p-4 text-sm text-rose-800 dark:border-rose-800/70 dark:bg-rose-950/60 dark:text-rose-200">
             @foreach ($errors->all() as $error)
                 <p>{{ $error }}</p>
             @endforeach
@@ -38,11 +38,11 @@
         {{-- Form Tambah Kategori (Khusus Pemilik) --}}
         @auth
             <div class="glass-card card-hover p-6">
-                <h2 class="text-base font-semibold text-slate-900 mb-4">Tambah Kategori Baru</h2>
+                <h2 class="text-base font-semibold text-slate-900 dark:text-white mb-4">Tambah Kategori Baru</h2>
                 <form method="POST" action="{{ route('categories.store') }}" class="space-y-4">
                     @csrf
                     <div>
-                        <label for="category-name" class="block text-xs font-semibold text-slate-600 mb-1">Nama Kategori</label>
+                        <label for="category-name" class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nama Kategori</label>
                         <input
                             id="category-name"
                             type="text"
@@ -61,7 +61,7 @@
         {{-- Daftar Kategori --}}
         <div class="glass-card overflow-hidden {{ auth()->check() ? 'lg:col-span-2' : '' }}">
             <table class="w-full text-left text-sm">
-                <thead class="bg-blue-50/70 border-b border-blue-100 text-xs uppercase tracking-wider text-slate-600">
+                <thead class="bg-blue-50/70 border-b border-blue-100 text-xs uppercase tracking-wider text-slate-600 dark:bg-slate-800/80 dark:border-slate-700 dark:text-slate-300">
                     <tr>
                         <th class="px-5 py-3.5 font-semibold">Nama Kategori</th>
                         <th class="px-5 py-3.5 font-semibold text-center">Jumlah Transaksi</th>
@@ -70,13 +70,13 @@
                         @endauth
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-slate-100">
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                     @foreach ($categories as $category)
-                        <tr class="hover:bg-blue-50/40 transition-colors">
+                        <tr class="hover:bg-blue-50/40 dark:hover:bg-slate-800/60 transition-colors">
                             <td class="px-5 py-3.5">
                                 @auth
                                     <template x-if="editId !== {{ $category->id }}">
-                                        <span class="font-medium text-slate-800">{{ $category->name }}</span>
+                                        <span class="font-medium text-slate-800 dark:text-slate-100">{{ $category->name }}</span>
                                     </template>
 
                                     <template x-if="editId === {{ $category->id }}">
@@ -89,11 +89,11 @@
                                         </form>
                                     </template>
                                 @else
-                                    <span class="font-medium text-slate-800">{{ $category->name }}</span>
+                                    <span class="font-medium text-slate-800 dark:text-slate-100">{{ $category->name }}</span>
                                 @endauth
                             </td>
                             <td class="px-5 py-3.5 text-center">
-                                <span class="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700">
+                                <span class="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold text-blue-700 dark:bg-blue-950/70 dark:text-blue-300">
                                     {{ $category->transactions_count }}
                                 </span>
                             </td>
@@ -103,7 +103,7 @@
                                         type="button"
                                         x-show="editId !== {{ $category->id }}"
                                         @click='startEdit({{ $category->id }}, @json($category->name))'
-                                        class="rounded-lg px-3 py-1 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 transition-colors cursor-pointer"
+                                        class="rounded-lg px-3 py-1 text-xs font-semibold text-blue-700 bg-blue-50 hover:bg-blue-100 dark:bg-blue-950/70 dark:text-blue-300 dark:hover:bg-blue-900/70 transition-colors cursor-pointer"
                                     >
                                         Ubah
                                     </button>

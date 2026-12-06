@@ -174,7 +174,7 @@ class AdaptiveBudgetService
             return [
                 'key' => 'aman',
                 'label' => 'Aman',
-                'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+                'badge_class' => 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70',
                 'bar_class' => 'bg-emerald-500',
             ];
         }
@@ -183,7 +183,7 @@ class AdaptiveBudgetService
             return [
                 'key' => 'waspada',
                 'label' => 'Waspada',
-                'badge_class' => 'bg-amber-50 text-amber-800 border-amber-200/80',
+                'badge_class' => 'bg-amber-50 text-amber-800 border-amber-200/80 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70',
                 'bar_class' => 'bg-amber-500',
             ];
         }
@@ -191,7 +191,7 @@ class AdaptiveBudgetService
         return [
             'key' => 'melebihi',
             'label' => 'Melebihi',
-            'badge_class' => 'bg-rose-50 text-rose-700 border-rose-200/80',
+            'badge_class' => 'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800/70',
             'bar_class' => 'bg-rose-500',
         ];
     }

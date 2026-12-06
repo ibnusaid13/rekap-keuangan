@@ -7,6 +7,7 @@ RUN npm ci
 
 COPY vite.config.js ./
 COPY resources ./resources
+COPY app ./app
 RUN npm run build
 
 # Tahap 2: Runtime PHP 8.4 + Apache untuk Laravel 13
