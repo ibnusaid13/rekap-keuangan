@@ -34,7 +34,7 @@
                     type="number"
                     name="batas_pengeluaran"
                     min="0"
-                    step="50000"
+                    step="1"
                     value="{{ $rebudgeting['initialSpendingLimit'] }}"
                     required
                     class="input-field font-semibold"
@@ -53,7 +53,7 @@
                     type="number"
                     name="pengeluaran_tak_terduga"
                     min="0"
-                    step="25000"
+                    step="1"
                     value="{{ $rebudgeting['unexpectedExpense'] }}"
                     required
                     class="input-field font-semibold"

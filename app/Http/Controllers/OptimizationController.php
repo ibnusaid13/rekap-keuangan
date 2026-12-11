@@ -37,6 +37,12 @@ class OptimizationController extends Controller
         }
 
         $targetMonth = $simulation['nextMonth']['month'];
+
+        SavingsTarget::updateOrCreate(
+            ['month' => $targetMonth],
+            ['target_amount' => (int) $validated['target_tabungan']]
+        );
+
         foreach ($simulation['allocations'] as $item) {
             Budget::updateOrCreate(
                 [

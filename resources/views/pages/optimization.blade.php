@@ -33,7 +33,7 @@
                     type="number"
                     name="target_tabungan"
                     min="0"
-                    step="50000"
+                    step="1"
                     value="{{ $targetSavings }}"
                     required
                     class="input-field text-base font-semibold"
@@ -265,7 +265,7 @@
                                         <form method="POST" action="{{ route('analytics.optimization.monthly-target') }}" class="flex flex-col sm:flex-row items-end justify-end gap-2">
                                             @csrf
                                             <input type="hidden" name="month" value="{{ $item['month'] }}">
-                                            <input type="number" name="target_amount" min="0" step="50000" x-model="editAmount" required class="input-field py-1.5 w-32 text-right">
+                                            <input type="number" name="target_amount" min="0" step="1" x-model="editAmount" required class="input-field py-1.5 w-32 text-right">
                                             <input type="text" name="notes" x-model="editNotes" placeholder="Catatan" class="input-field py-1.5 w-36">
                                             <button type="submit" class="btn-primary py-1.5 px-3 text-xs">Simpan</button>
                                             <button type="button" @click="editMonth = null" class="btn-secondary py-1.5 px-3 text-xs">Batal</button>
