@@ -35,7 +35,7 @@ class CategoryController extends Controller
         $isFixed = (bool) ($validated['is_fixed'] ?? false);
         $fixedAmount = $isFixed && isset($validated['fixed_amount']) && (int) $validated['fixed_amount'] > 0
             ? (int) $validated['fixed_amount']
-            : null;
+            : 0;
 
         Category::create([
             'name' => $validated['name'],
@@ -64,7 +64,7 @@ class CategoryController extends Controller
         $isFixed = (bool) ($validated['is_fixed'] ?? false);
         $fixedAmount = $isFixed && isset($validated['fixed_amount']) && (int) $validated['fixed_amount'] > 0
             ? (int) $validated['fixed_amount']
-            : null;
+            : 0;
 
         $category->update([
             'name' => $validated['name'],
