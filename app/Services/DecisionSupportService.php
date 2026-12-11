@@ -220,8 +220,8 @@ class DecisionSupportService
                 'priority_class' => 'bg-amber-500 text-white',
                 'title' => "Batasi Pengeluaran pada Kategori: {$names}",
                 'detail' => "Pada evaluasi {$adaptive['selectedMonthLabel']}, {$topOver['name']} mencapai {$topOver['ratio']}% dari batas. "
-                    . 'Gunakan plafon adaptif baru sebesar ' . Format::rupiah($topOver['next_limit']) . ' untuk bulan berikutnya.',
-                'source' => 'Hasil deteksi modul Anggaran Adaptif',
+                    . 'Gunakan plafon baru sebesar ' . Format::rupiah($topOver['next_limit']) . ' untuk bulan berikutnya.',
+                'source' => 'Hasil deteksi modul Adaptability',
             ];
         } else {
             $decisions[] = [
@@ -230,7 +230,7 @@ class DecisionSupportService
                 'priority_class' => 'bg-emerald-600 text-white',
                 'title' => 'Pertahankan Porsi Anggaran Seluruh Kategori',
                 'detail' => 'Tidak ada kategori yang melampaui batas anggaran pada periode evaluasi terakhir.',
-                'source' => 'Hasil deteksi modul Anggaran Adaptif',
+                'source' => 'Hasil deteksi modul Adaptability',
             ];
         }
 

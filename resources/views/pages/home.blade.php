@@ -24,9 +24,10 @@
                 </div>
 
                 <p class="text-sm sm:text-base leading-relaxed text-slate-600 dark:text-slate-300 max-w-2xl">
-                    Selamat datang di aplikasi <span class="font-semibold text-slate-800 dark:text-white">Dashboard Rekap Keuangan Bulanan</span>.
-                    Aplikasi ini dirancang untuk mengelola catatan pemasukan dan pengeluaran periode Juli–Desember 2026,
-                    membandingkan metode prediksi pengeluaran, mengoptimalkan target tabungan, serta memberikan rekomendasi keputusan finansial secara adaptif.
+                    Selamat datang di aplikasi <span class="font-semibold text-slate-800 dark:text-white">Dashboard Rekap Keuangan Bulanan</span>
+                    berbasis <span class="font-semibold text-blue-700 dark:text-blue-400">Business Intelligence Adaptif</span>.
+                    Sistem ini menggabungkan 3 komponen utama &mdash; <span class="font-semibold text-slate-800 dark:text-white">Prediksi, Optimasi, dan Adaptability</span>
+                    &mdash; beserta dukungan keputusan finansial (<em>Financial Decision Support</em>) untuk mengelola keuangan periode Juli–Desember 2026.
                 </p>
 
                 {{-- Statistik Singkat dari Database --}}
@@ -110,9 +111,9 @@
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1" />
                 </svg>
             </div>
-            <h2 class="text-base font-bold text-slate-900 dark:text-white">3. Optimasi &amp; Adaptif</h2>
+            <h2 class="text-base font-bold text-slate-900 dark:text-white">3. Optimasi &amp; Adaptability</h2>
             <p class="mt-1.5 text-sm text-slate-600 dark:text-slate-400">
-                Simulasikan target tabungan bulan depan dan pantau status anggaran kategori secara adaptif.
+                Kunci biaya tetap, optimalkan target tabungan, dan lakukan re-budgeting otomatis saat ada pengeluaran tak terduga.
             </p>
         </a>
 

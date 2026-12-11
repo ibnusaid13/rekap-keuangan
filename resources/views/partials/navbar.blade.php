@@ -138,7 +138,7 @@
                             href="{{ route('analytics.adaptive') }}"
                             class="block rounded-xl px-3.5 py-2 text-sm transition-colors duration-150 {{ request()->routeIs('analytics.adaptive') ? 'bg-blue-50 font-semibold text-blue-700 dark:bg-blue-950/70 dark:text-blue-300' : 'text-slate-700 hover:bg-blue-50/70 hover:text-blue-700 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-blue-300' }}"
                         >
-                            Adaptif
+                            Adaptability
                         </a>
                         <a
                             href="{{ route('analytics.decision') }}"
@@ -282,7 +282,7 @@
                         Optimasi
                     </a>
                     <a href="{{ route('analytics.adaptive') }}" class="block rounded-lg px-3 py-2 text-sm {{ request()->routeIs('analytics.adaptive') ? 'bg-blue-600 text-white font-medium' : 'text-slate-600 hover:bg-blue-100/60 dark:text-slate-300 dark:hover:bg-slate-700/60' }}">
-                        Adaptif
+                        Adaptability
                     </a>
                     <a href="{{ route('analytics.decision') }}" class="block rounded-lg px-3 py-2 text-sm {{ request()->routeIs('analytics.decision') ? 'bg-blue-600 text-white font-medium' : 'text-slate-600 hover:bg-blue-100/60 dark:text-slate-300 dark:hover:bg-slate-700/60' }}">
                         Keputusan

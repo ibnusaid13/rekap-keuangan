@@ -9,6 +9,13 @@ class Category extends Model
 {
     protected $fillable = [
         'name',
+        'is_fixed',
+        'fixed_amount',
+    ];
+
+    protected $casts = [
+        'is_fixed' => 'boolean',
+        'fixed_amount' => 'integer',
     ];
 
     public function transactions(): HasMany

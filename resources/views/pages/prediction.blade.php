@@ -7,6 +7,9 @@
     {{-- Header --}}
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
+            <div class="inline-flex items-center gap-2 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50/80 dark:bg-blue-950/60 px-3 py-0.5 text-[11px] font-semibold text-blue-700 dark:text-blue-300 mb-2">
+                <span>Business Intelligence Adaptif &bull; Komponen 1: Prediksi</span>
+            </div>
             <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Prediksi Pengeluaran Bulanan</h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Perbandingan metode <span class="font-semibold text-slate-700 dark:text-slate-200">Regresi Linear</span> dan

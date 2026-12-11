@@ -80,7 +80,16 @@ class TransactionCsvSeeder extends Seeder
                 $date = Carbon::createFromFormat('d/m/Y', $rawDate)->format('Y-m-d');
 
                 if (! isset($categories[$categoryName])) {
-                    $categories[$categoryName] = Category::firstOrCreate(['name' => $categoryName])->id;
+                    $lowerName = mb_strtolower($categoryName);
+                    $isFixed = str_contains($lowerName, 'tagihan')
+                        || str_contains($lowerName, 'pulsa')
+                        || str_contains($lowerName, 'cicilan')
+                        || str_contains($lowerName, 'paylater');
+
+                    $categories[$categoryName] = Category::firstOrCreate(
+                        ['name' => $categoryName],
+                        ['is_fixed' => $isFixed]
+                    )->id;
                 }
 
                 if (! isset($paymentMethods[$methodName])) {

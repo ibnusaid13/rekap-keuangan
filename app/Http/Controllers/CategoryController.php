@@ -12,6 +12,7 @@ class CategoryController extends Controller
     public function index(): View
     {
         $categories = Category::withCount('transactions')
+            ->orderByDesc('is_fixed')
             ->orderBy('name')
             ->get();
 
@@ -22,12 +23,25 @@ class CategoryController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100', 'unique:categories,name'],
+            'is_fixed' => ['nullable', 'boolean'],
+            'fixed_amount' => ['nullable', 'integer', 'min:0'],
         ], [
             'name.required' => 'Nama kategori wajib diisi.',
             'name.unique' => 'Nama kategori sudah ada.',
+            'fixed_amount.integer' => 'Nominal biaya tetap harus berupa angka.',
+            'fixed_amount.min' => 'Nominal biaya tetap minimal Rp 0.',
         ]);
 
-        Category::create($validated);
+        $isFixed = (bool) ($validated['is_fixed'] ?? false);
+        $fixedAmount = $isFixed && isset($validated['fixed_amount']) && (int) $validated['fixed_amount'] > 0
+            ? (int) $validated['fixed_amount']
+            : null;
+
+        Category::create([
+            'name' => $validated['name'],
+            'is_fixed' => $isFixed,
+            'fixed_amount' => $fixedAmount,
+        ]);
 
         return redirect()
             ->route('categories.index')
@@ -38,12 +52,25 @@ class CategoryController extends Controller
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:100', 'unique:categories,name,' . $category->id],
+            'is_fixed' => ['nullable', 'boolean'],
+            'fixed_amount' => ['nullable', 'integer', 'min:0'],
         ], [
             'name.required' => 'Nama kategori wajib diisi.',
             'name.unique' => 'Nama kategori sudah ada.',
+            'fixed_amount.integer' => 'Nominal biaya tetap harus berupa angka.',
+            'fixed_amount.min' => 'Nominal biaya tetap minimal Rp 0.',
         ]);
 
-        $category->update($validated);
+        $isFixed = (bool) ($validated['is_fixed'] ?? false);
+        $fixedAmount = $isFixed && isset($validated['fixed_amount']) && (int) $validated['fixed_amount'] > 0
+            ? (int) $validated['fixed_amount']
+            : null;
+
+        $category->update([
+            'name' => $validated['name'],
+            'is_fixed' => $isFixed,
+            'fixed_amount' => $fixedAmount,
+        ]);
 
         return redirect()
             ->route('categories.index')

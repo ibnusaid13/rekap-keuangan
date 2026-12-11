@@ -5,12 +5,20 @@
 @section('content')
 <div class="space-y-6">
     {{-- Header --}}
-    <div>
-        <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Optimasi Target Tabungan</h1>
-        <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-            Tentukan target tabungan untuk <span class="font-semibold text-blue-700 dark:text-blue-400">{{ $nextMonth['label'] }}</span>.
-            Sistem menghitung batas pengeluaran dan memprioritaskan penghematan pada <span class="font-semibold text-slate-700 dark:text-slate-200">Jajan / Hiburan</span> lebih dulu.
-        </p>
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <div class="inline-flex items-center gap-2 rounded-full border border-blue-200 dark:border-blue-800 bg-blue-50/80 dark:bg-blue-950/60 px-3 py-0.5 text-[11px] font-semibold text-blue-700 dark:text-blue-300 mb-2">
+                <span>Business Intelligence Adaptif &bull; Komponen 2: Optimasi</span>
+            </div>
+            <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Optimasi Target Tabungan</h1>
+            <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+                Komponen ke-2 <span class="font-semibold text-slate-700 dark:text-slate-200">Business Intelligence Adaptif</span> untuk <span class="font-semibold text-blue-700 dark:text-blue-400">{{ $nextMonth['label'] }}</span>.
+                <span class="font-semibold text-indigo-700 dark:text-indigo-300">Biaya Tetap (Fixed Cost)</span> dikunci utuh, sedangkan sisa dana dibagi ke kategori <span class="font-semibold text-slate-700 dark:text-slate-200">Biaya Fleksibel</span>.
+            </p>
+        </div>
+        <a href="{{ route('analytics.adaptive') }}" class="btn-secondary text-xs shrink-0">
+            Uji Pengeluaran Tak Terduga (Adaptability) &rarr;
+        </a>
     </div>
 
     {{-- Form Target Tabungan --}}
@@ -46,29 +54,35 @@
         </div>
     </form>
 
-    {{-- 3 Kartu Ringkasan Rumus --}}
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
-        <div class="glass-card card-hover p-6">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Prediksi Pemasukan (MA 3 Bln)</span>
-            <p class="mt-2 text-2xl font-bold text-slate-900 dark:text-white">{{ \App\Support\Format::rupiah($predictedIncome) }}</p>
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Rata-rata pemasukan 3 bulan lengkap terakhir</p>
+    {{-- 4 Kartu Ringkasan Rumus (Termasuk Pemisahan Biaya Tetap vs Fleksibel) --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="glass-card card-hover p-5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Prediksi Pemasukan</span>
+            <p class="mt-2 text-xl font-bold text-slate-900 dark:text-white">{{ \App\Support\Format::rupiah($predictedIncome) }}</p>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Rata-rata 3 bulan lengkap</p>
         </div>
 
-        <div class="glass-card card-hover p-6">
-            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Target Tabungan</span>
-            <p class="mt-2 text-2xl font-bold text-blue-700 dark:text-blue-400">{{ \App\Support\Format::rupiah($targetSavings) }}</p>
-            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Dana yang ingin disisihkan bulan depan</p>
+        <div class="glass-card card-hover p-5">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Batas Pengeluaran Maks.</span>
+            <p class="mt-2 text-xl font-bold text-blue-700 dark:text-blue-400">{{ \App\Support\Format::rupiah($spendingLimit) }}</p>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Pemasukan &minus; Target {{ \App\Support\Format::rupiah($targetSavings) }}</p>
         </div>
 
-        <div class="glass-card card-hover p-6 {{ $isFeasible ? 'bg-gradient-to-br from-blue-600 to-blue-700 text-white border-blue-200 dark:border-blue-500/40' : 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200' }}">
+        <div class="glass-card card-hover p-5 border-indigo-200/80 dark:border-indigo-800/70">
+            <span class="text-xs font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">Biaya Tetap (Terkunci)</span>
+            <p class="mt-2 text-xl font-bold text-slate-900 dark:text-white">{{ \App\Support\Format::rupiah($totalFixedCost) }}</p>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Tidak dipotong / diubah porsinya</p>
+        </div>
+
+        <div class="glass-card card-hover p-5 {{ $isFeasible ? 'bg-gradient-to-br from-blue-600 to-blue-700 text-white border-blue-200 dark:border-blue-500/40' : 'bg-rose-50 dark:bg-rose-950/60 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200' }}">
             <span class="text-xs font-semibold uppercase tracking-wider {{ $isFeasible ? 'text-blue-100' : 'text-rose-600 dark:text-rose-400' }}">
-                Batas Pengeluaran Maksimal
+                Sisa Dana Fleksibel
             </span>
-            <p class="mt-2 text-2xl font-bold {{ $isFeasible ? 'text-white' : 'text-rose-700 dark:text-rose-300' }}">
-                {{ \App\Support\Format::rupiah($spendingLimit) }}
+            <p class="mt-2 text-xl font-bold {{ $isFeasible ? 'text-white' : 'text-rose-700 dark:text-rose-300' }}">
+                {{ \App\Support\Format::rupiah($availableForVariable) }}
             </p>
             <p class="mt-1 text-xs {{ $isFeasible ? 'text-blue-100' : 'text-rose-600 dark:text-rose-400' }}">
-                Rumus: Prediksi Pemasukan &minus; Target Tabungan
+                Batas Maksimal &minus; Biaya Tetap
             </p>
         </div>
     </div>
@@ -118,15 +132,16 @@
                     <thead class="bg-blue-50/70 dark:bg-slate-800/80 border-b border-blue-100 dark:border-slate-700 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-300">
                         <tr>
                             <th class="px-5 py-3.5 font-semibold">Kategori</th>
-                            <th class="px-5 py-3.5 font-semibold text-right">Porsi</th>
-                            <th class="px-5 py-3.5 font-semibold text-right">Rata-rata Sekarang</th>
+                            <th class="px-5 py-3.5 font-semibold">Sifat Biaya</th>
+                            <th class="px-5 py-3.5 font-semibold text-right">Porsi Fleksibel</th>
+                            <th class="px-5 py-3.5 font-semibold text-right">Rata-rata / Tetap</th>
                             <th class="px-5 py-3.5 font-semibold text-right">Saran Batas</th>
                             <th class="px-5 py-3.5 font-semibold text-right">Selisih</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                         @foreach ($allocations as $row)
-                            <tr class="hover:bg-blue-50/40 dark:hover:bg-slate-800/60 transition-colors">
+                            <tr class="hover:bg-blue-50/40 dark:hover:bg-slate-800/60 transition-colors {{ $row['is_fixed'] ? 'bg-indigo-50/30 dark:bg-indigo-950/20' : '' }}">
                                 <td class="px-5 py-3.5">
                                     <div class="flex items-center gap-2">
                                         <span class="font-medium text-slate-800 dark:text-slate-200">{{ $row['name'] }}</span>
@@ -137,19 +152,32 @@
                                         @endif
                                     </div>
                                 </td>
-                                <td class="px-5 py-3.5 text-right text-slate-500 dark:text-slate-400">{{ number_format($row['share_percent'], 1, ',', '.') }}%</td>
+                                <td class="px-5 py-3.5 whitespace-nowrap">
+                                    @if ($row['is_fixed'])
+                                        <span class="inline-flex items-center rounded-full bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/70">
+                                            Biaya Tetap (Terkunci)
+                                        </span>
+                                    @else
+                                        <span class="inline-flex items-center rounded-full bg-slate-100 dark:bg-slate-800 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 dark:text-slate-300">
+                                            Biaya Fleksibel
+                                        </span>
+                                    @endif
+                                </td>
+                                <td class="px-5 py-3.5 text-right text-slate-500 dark:text-slate-400">
+                                    {{ $row['is_fixed'] ? 'Terkunci' : number_format($row['share_percent'], 1, ',', '.') . '%' }}
+                                </td>
                                 <td class="px-5 py-3.5 text-right text-slate-700 dark:text-slate-300">{{ \App\Support\Format::rupiah($row['current_avg']) }}</td>
                                 <td class="px-5 py-3.5 text-right font-bold text-slate-900 dark:text-white">{{ \App\Support\Format::rupiah($row['suggested_limit']) }}</td>
-                                <td class="px-5 py-3.5 text-right font-semibold {{ $row['difference'] < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400' }}">
-                                    {{ \App\Support\Format::rupiah($row['difference'], true) }}
+                                <td class="px-5 py-3.5 text-right font-semibold {{ $row['difference'] < 0 ? 'text-rose-600 dark:text-rose-400' : ($row['difference'] > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500') }}">
+                                    {{ $row['is_fixed'] ? 'Tetap (Rp 0)' : \App\Support\Format::rupiah($row['difference'], true) }}
                                 </td>
                             </tr>
                         @endforeach
                     </tbody>
                     <tfoot class="bg-blue-50/50 dark:bg-slate-800/80 border-t border-blue-100 dark:border-slate-700 font-bold text-slate-900 dark:text-white">
                         <tr>
-                            <td class="px-5 py-3.5">Total</td>
-                            <td class="px-5 py-3.5 text-right">100%</td>
+                            <td class="px-5 py-3.5" colspan="2">Total Keseluruhan (Tetap + Fleksibel)</td>
+                            <td class="px-5 py-3.5 text-right">100% Fleksibel</td>
                             <td class="px-5 py-3.5 text-right">{{ \App\Support\Format::rupiah($totalCurrentAvg) }}</td>
                             <td class="px-5 py-3.5 text-right text-blue-700 dark:text-blue-400">{{ \App\Support\Format::rupiah($spendingLimit) }}</td>
                             <td class="px-5 py-3.5 text-right {{ ($spendingLimit - $totalCurrentAvg) < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400' }}">

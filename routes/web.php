@@ -43,6 +43,7 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/analisis/optimasi/terapkan', [OptimizationController::class, 'applyBudgets'])->name('analytics.optimization.apply');
     Route::post('/analisis/optimasi/target-bulanan', [OptimizationController::class, 'saveMonthlyTarget'])->name('analytics.optimization.monthly-target');
+    Route::post('/analisis/adaptif/terapkan', [AdaptiveController::class, 'applyRebudget'])->name('analytics.adaptive.apply');
 
     Route::get('/migrate-db', [AuthController::class, 'migrateDb'])->name('system.migrate');
 });

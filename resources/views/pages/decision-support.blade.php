@@ -9,7 +9,7 @@
         <div>
             <h1 class="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">Financial Decision Support</h1>
             <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-                Rekomendasi dan keputusan pengelolaan keuangan pribadi berdasarkan sintesis Dashboard BI, Prediksi, Optimasi, dan Adaptif.
+                Rekomendasi dan keputusan pengelolaan keuangan pribadi berdasarkan sintesis Dashboard BI dan Business Intelligence Adaptif (Prediksi, Optimasi, dan Adaptability).
             </p>
         </div>
         <span class="inline-flex items-center rounded-full border px-3.5 py-1.5 text-xs font-semibold {{ $score['status']['badge_class'] }}">
@@ -36,8 +36,8 @@
                 <span class="text-slate-600 dark:text-slate-300">Dashboard, KPI, laporan historis</span>
             </a>
             <a href="{{ route('analytics.prediction') }}" class="rounded-xl border border-blue-100 dark:border-blue-900/70 bg-blue-50/40 dark:bg-blue-950/40 p-3 hover:bg-blue-50 dark:hover:bg-blue-950/70 transition-colors">
-                <span class="font-bold text-blue-800 dark:text-blue-300 block">4. Intelligent BI</span>
-                <span class="text-slate-600 dark:text-slate-300">Prediksi, Optimasi, Adaptif</span>
+                <span class="font-bold text-blue-800 dark:text-blue-300 block">4. BI Adaptif</span>
+                <span class="text-slate-600 dark:text-slate-300">Prediksi, Optimasi, Adaptability</span>
             </a>
             <div class="rounded-xl border border-blue-600 bg-blue-600 text-white p-3 shadow-xs">
                 <span class="font-bold block">5. Decision Support</span>
@@ -117,7 +117,7 @@
         <div>
             <h2 class="text-base font-semibold text-slate-900 dark:text-white">Rekomendasi &amp; Keputusan Prioritas ({{ $nextMonth['label'] }})</h2>
             <p class="text-xs text-slate-500 dark:text-slate-400">
-                Keputusan konkrit yang dihasilkan otomatis dari gabungan analisis historis, prediksi, optimasi, dan adaptif.
+                Keputusan konkrit yang dihasilkan otomatis dari gabungan analisis historis, Prediksi, Optimasi, dan Adaptability.
             </p>
         </div>
 
